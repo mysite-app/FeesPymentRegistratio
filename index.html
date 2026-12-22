@@ -3,19 +3,19 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>منصة التسجيل والتحصيل المدرسي المعتمدة - دولة الإمارات</title>
     
     <!-- Google Cairo Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     
     <!-- Tailwind CSS (CDN) -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -23,7 +23,7 @@
     <!-- SheetJS for Excel -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     
-    <!-- html2pdf for Client-Side PDF Generation -->
+    <!-- html2pdf for PDF Receipt -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
     <!-- Firebase SDKs (Compat v9) -->
@@ -33,7 +33,6 @@
 
     <script>
         tailwind.config = {
-            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -43,11 +42,17 @@
                         brand: {
                             50: '#ecfdf5',
                             100: '#d1fae5',
+                            200: '#a7f3d0',
+                            500: '#10b981',
                             600: '#059669',
                             700: '#047857',
                             800: '#065f46',
                             900: '#064e3b',
+                            950: '#022c22',
                         }
+                    },
+                    screens: {
+                        'xs': '420px',
                     }
                 }
             }
@@ -55,14 +60,19 @@
     </script>
 
     <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
         body {
             font-family: 'Cairo', sans-serif;
             background-color: #f8fafc;
             overflow-x: hidden;
+            touch-action: manipulation;
         }
         .glass-header {
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
         }
         .security-trap {
             opacity: 0;
@@ -80,7 +90,10 @@
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
             background: #cbd5e1;
-            border-radius: 4px;
+            border-radius: 99px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
         }
         .step-active {
             border-color: #059669;
@@ -105,28 +118,34 @@
                 top: 0;
                 width: 100%;
                 margin: 0;
-                padding: 15px;
+                padding: 10px;
+                border: none;
             }
         }
     </style>
 </head>
 <body class="text-slate-800 bg-slate-50 min-h-screen flex flex-col selection:bg-brand-600 selection:text-white">
 
+    <!-- Top Connectivity Banner (Cloud Sync Indicator) -->
+    <div id="connectivity-badge" class="hidden bg-amber-500 text-white text-[11px] font-bold text-center py-1 px-4 z-50">
+        <i class="fa-solid fa-wifi-slash ml-1"></i> وضع غير متصل: سيتم حفظ بياناتك محلياً ومزامنتها سحابياً فور استعادة الاتصال.
+    </div>
+
     <!-- Header / Navbar -->
     <header class="glass-header sticky top-0 z-40 border-b border-slate-200 shadow-sm w-full">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
                 <!-- Logo & Brand -->
-                <div class="flex items-center space-x-3 space-x-reverse cursor-pointer" onclick="navigate('register')">
-                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-brand-800 via-slate-900 to-emerald-700 flex items-center justify-center text-white shadow-md flex-shrink-0">
-                        <i class="fa-solid fa-graduation-cap text-xl sm:text-2xl"></i>
+                <div class="flex items-center space-x-2.5 sm:space-x-3 space-x-reverse cursor-pointer select-none" onclick="navigate('register')">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-brand-900 via-slate-900 to-emerald-700 flex items-center justify-center text-white shadow-md flex-shrink-0">
+                        <i class="fa-solid fa-graduation-cap text-lg sm:text-2xl"></i>
                     </div>
-                    <div class="truncate">
-                        <span class="text-base sm:text-lg font-black text-slate-900 block leading-tight">منصة التسجيل والتحصيل المدرسي</span>
-                        <div class="flex items-center gap-2 mt-0.5">
-                            <span class="text-[10px] font-bold text-brand-800 bg-brand-50 px-2 py-0.5 rounded border border-brand-200">دولة الإمارات (د.إ)</span>
-                            <span class="text-[10px] font-bold text-slate-400 hidden sm:inline-flex items-center gap-1">
-                                <i class="fa-solid fa-shield-halved text-brand-600"></i> نظام معتمد وسحابي
+                    <div class="flex flex-col min-w-0">
+                        <span class="text-xs sm:text-base md:text-lg font-black text-slate-900 truncate">منصة التحصيل والتسجيل المدرسي</span>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                            <span class="text-[9px] sm:text-[10px] font-bold text-brand-800 bg-brand-50 px-1.5 sm:px-2 py-0.5 rounded border border-brand-200">الإمارات (د.إ)</span>
+                            <span class="text-[9px] sm:text-[10px] font-bold text-emerald-700 hidden xs:inline-flex items-center gap-1">
+                                <i class="fa-solid fa-cloud-check text-[11px]"></i> سحابي معتمد
                             </span>
                         </div>
                     </div>
@@ -134,69 +153,68 @@
 
                 <!-- Desktop Navigation Buttons -->
                 <nav class="hidden md:flex items-center gap-2">
-                    <button onclick="navigate('register')" id="nav-btn-register" class="nav-btn px-4 py-2 rounded-xl font-bold text-xs lg:text-sm transition text-brand-800 bg-brand-50 flex items-center gap-1.5 shadow-sm">
-                        <i class="fa-solid fa-file-signature text-brand-700"></i> تسجيل جديد
+                    <button onclick="navigate('register')" id="nav-btn-register" class="nav-btn px-4 py-2.5 rounded-xl font-bold text-xs lg:text-sm transition text-brand-800 bg-brand-50 flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-file-signature text-brand-700"></i> تسجيل طالب جديد
                     </button>
-                    <button onclick="navigate('track')" id="nav-btn-track" class="nav-btn px-4 py-2 rounded-xl font-bold text-xs lg:text-sm transition text-slate-600 hover:text-brand-700 hover:bg-slate-100 flex items-center gap-1.5">
-                        <i class="fa-solid fa-users-viewfinder text-slate-500"></i> متابعة الأبناء والطلبات
+                    <button onclick="navigate('track')" id="nav-btn-track" class="nav-btn px-4 py-2.5 rounded-xl font-bold text-xs lg:text-sm transition text-slate-600 hover:text-brand-700 hover:bg-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-users-viewfinder text-slate-500"></i> متابعة الأبناء والإيصالات
                     </button>
                     
-                    <!-- ايقونة القفل (طبلة) الخاصة بالمحاسبة للحفاظ على السرية والخصوصية -->
+                    <!-- ايقونة القفل للحسابات المالية -->
                     <button onclick="navigate('admin')" id="nav-btn-admin" title="المنطقة المالية المقيدة" class="nav-btn w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center transition border border-slate-200 shadow-sm mr-2">
                         <i class="fa-solid fa-lock text-sm"></i>
                     </button>
                 </nav>
 
                 <!-- Mobile Menu & Lock -->
-                <div class="md:hidden flex items-center gap-2">
-                    <!-- ايقونة الطبلة السرية على الجوال -->
-                    <button onclick="navigate('admin')" title="المنطقة المقيدة" class="w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center border border-slate-200">
+                <div class="md:hidden flex items-center gap-1.5">
+                    <button onclick="navigate('admin')" title="المنطقة المالية" class="w-9 h-9 rounded-xl bg-slate-100 active:bg-slate-200 text-slate-700 flex items-center justify-center border border-slate-200">
                         <i class="fa-solid fa-lock text-xs"></i>
                     </button>
-                    <button id="mobile-menu-btn" aria-label="القائمة" class="text-slate-700 hover:text-slate-900 p-2 rounded-lg hover:bg-slate-100 focus:outline-none">
-                        <i class="fa-solid fa-bars text-xl"></i>
+                    <button id="mobile-menu-btn" aria-label="القائمة" class="w-9 h-9 text-slate-700 active:bg-slate-100 rounded-xl flex items-center justify-center focus:outline-none border border-slate-200">
+                        <i class="fa-solid fa-bars text-base"></i>
                     </button>
                 </div>
             </div>
             
             <!-- Mobile Menu Dropdown -->
-            <div id="mobile-menu" class="hidden md:hidden pb-4 pt-2 border-t border-slate-100 space-y-1">
-                <button onclick="navigate('register'); toggleMobileMenu()" class="w-full text-right px-4 py-2.5 text-sm font-bold text-brand-800 hover:bg-brand-50 rounded-lg flex items-center gap-2">
-                    <i class="fa-solid fa-file-signature text-brand-600"></i> استمارة طلب وتسجيل طالب جديد
+            <div id="mobile-menu" class="hidden md:hidden pb-4 pt-2 border-t border-slate-100 space-y-2 animate-fadeIn">
+                <button onclick="navigate('register'); toggleMobileMenu()" class="w-full text-right px-3.5 py-3 text-xs font-bold text-brand-800 bg-brand-50/50 rounded-xl flex items-center gap-2.5">
+                    <i class="fa-solid fa-file-signature text-brand-600"></i> استمارة طلب وتسجيل الرسوم
                 </button>
-                <button onclick="navigate('track'); toggleMobileMenu()" class="w-full text-right px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-100 rounded-lg flex items-center gap-2">
-                    <i class="fa-solid fa-users-viewfinder text-brand-600"></i> متابعة الأبناء واستخراج الإيصالات
+                <button onclick="navigate('track'); toggleMobileMenu()" class="w-full text-right px-3.5 py-3 text-xs font-bold text-slate-700 hover:bg-slate-100 rounded-xl flex items-center gap-2.5">
+                    <i class="fa-solid fa-users-viewfinder text-brand-600"></i> استعلام ومتابعة الأبناء والإيصالات
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Main Container -->
-    <main class="flex-grow max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
+    <main class="flex-grow max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-8">
 
         <!-- ========================================== -->
         <!-- VIEW 1: Parent Registration (استمارة التسجيل) -->
         <!-- ========================================== -->
-        <section id="view-register" class="view-panel transition-opacity duration-300">
-            <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+        <section id="view-register" class="view-panel transition-all duration-300">
+            <div class="max-w-3xl mx-auto bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
                 <!-- Header Banner -->
-                <div class="bg-gradient-to-r from-brand-900 via-slate-900 to-slate-800 text-white p-6 sm:p-8">
-                    <div class="flex items-center justify-between">
+                <div class="bg-gradient-to-r from-brand-950 via-slate-900 to-slate-800 text-white p-5 sm:p-8">
+                    <div class="flex items-center justify-between gap-4">
                         <div>
-                            <span class="inline-block px-3 py-1 bg-brand-500/20 text-emerald-300 border border-brand-400/30 text-xs font-bold rounded-full mb-2">
-                                العام الدراسي الجديد (2026 / 2027 فما فوق)
+                            <span class="inline-flex items-center gap-1 px-3 py-1 bg-brand-500/20 text-emerald-300 border border-brand-400/30 text-[10px] sm:text-xs font-bold rounded-full mb-2">
+                                <i class="fa-solid fa-circle-check text-[9px]"></i> النظام السحابي المعتمد للعام الجديد
                             </span>
-                            <h2 class="text-xl sm:text-3xl font-extrabold leading-tight">استمارة طلب وتسجيل الرسوم المدرسية</h2>
-                            <p class="text-emerald-100/80 text-xs sm:text-sm mt-1.5">يرجى تسجيل بيانات الطالب بدقة والتحويل بالدرهم الإماراتي (د.إ).</p>
+                            <h2 class="text-lg sm:text-2xl md:text-3xl font-black leading-tight">استمارة طلب وتسجيل الرسوم المدرسية</h2>
+                            <p class="text-emerald-100/80 text-xs sm:text-sm mt-1.5">يرجى تسجيل بيانات الطالب بدقة وسداد الرسوم بالدرهم الإماراتي (د.إ).</p>
                         </div>
-                        <div class="hidden sm:block text-5xl text-brand-400/20 pr-4">
+                        <div class="hidden sm:flex text-4xl lg:text-5xl text-brand-400/20 pr-2 items-center justify-center">
                             <i class="fa-solid fa-file-invoice-dollar"></i>
                         </div>
                     </div>
                 </div>
 
                 <!-- Registration Form -->
-                <form id="registration-form" onsubmit="handleRegistrationSubmit(event)" class="p-5 sm:p-8 space-y-5 sm:space-y-6">
+                <form id="registration-form" onsubmit="handleRegistrationSubmit(event)" class="p-4 sm:p-7 md:p-8 space-y-4 sm:space-y-6">
                     
                     <!-- Bot Honeypot Trap -->
                     <div class="security-trap">
@@ -204,26 +222,26 @@
                     </div>
 
                     <!-- Security Alert Note -->
-                    <div class="bg-brand-50 border-r-4 border-brand-600 p-4 rounded-xl flex items-start gap-3">
-                        <i class="fa-solid fa-shield-halved text-brand-600 text-lg mt-0.5 flex-shrink-0"></i>
-                        <p class="text-xs sm:text-sm text-brand-900 leading-relaxed font-semibold">
-                            <strong>نظام التسجيل والاعتماد:</strong> عند إرسال وحفظ الطلب سيتم إدراجه فوراً لدى الإدارة المالية للتدقيق، ويمكنك لاحقاً الدخول برقم الهاتف لمتابعة جميع أبنائك واستخراج إيصال معتمد لكل طالب.
+                    <div class="bg-emerald-50/70 border-r-4 border-brand-600 p-3.5 sm:p-4 rounded-xl sm:rounded-2xl flex items-start gap-3">
+                        <i class="fa-solid fa-shield-halved text-brand-600 text-base sm:text-lg mt-0.5 flex-shrink-0"></i>
+                        <p class="text-xs sm:text-sm text-brand-950 leading-relaxed font-semibold">
+                            <strong>نظام التسجيل والاعتماد:</strong> عند إرسال وحفظ الطلب يتم تسجيله وحفظه فوراً في النظام السحابي للتدقيق، ويمكنك لاحقاً الدخول برقم الهاتف لمتابعة جميع أبنائك واستخراج إيصال معتمد ومختوم لكل طالب.
                         </p>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5">
                         <!-- Academic Year -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">السنة الدراسية <span class="text-rose-500">*</span></label>
-                            <select id="reg-academic-year" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-brand-600 focus:bg-white outline-none transition font-semibold">
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">السنة الدراسية <span class="text-rose-500">*</span></label>
+                            <select id="reg-academic-year" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-brand-600 focus:bg-white outline-none transition font-semibold">
                                 <!-- Dynamically populated -->
                             </select>
                         </div>
 
                         <!-- Semester -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">الفصل الدراسي <span class="text-rose-500">*</span></label>
-                            <select id="reg-semester" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-brand-600 focus:bg-white outline-none transition font-semibold">
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">الفصل الدراسي <span class="text-rose-500">*</span></label>
+                            <select id="reg-semester" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-brand-600 focus:bg-white outline-none transition font-semibold">
                                 <option value="الفصل الدراسي الأول">الفصل الدراسي الأول</option>
                                 <option value="الفصل الدراسي الثاني">الفصل الدراسي الثاني</option>
                                 <option value="الفصل الدراسي الثالث">الفصل الدراسي الثالث</option>
@@ -232,7 +250,7 @@
 
                         <!-- SIS ID -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-800 uppercase mb-1.5 flex items-center gap-1">
+                            <label class="block text-xs font-bold text-slate-800 mb-1.5 flex items-center gap-1.5">
                                 <i class="fa-solid fa-hashtag text-brand-700"></i>
                                 <span>رقم الطالب / رقم الآسيس (SIS ID)</span>
                                 <span class="text-rose-500">*</span>
@@ -242,7 +260,7 @@
 
                         <!-- National ID -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-800 uppercase mb-1.5 flex items-center gap-1">
+                            <label class="block text-xs font-bold text-slate-800 mb-1.5 flex items-center gap-1.5">
                                 <i class="fa-solid fa-id-card text-brand-700"></i>
                                 <span>رقم الهوية (الهوية الإماراتية / الإقامة)</span>
                                 <span class="text-rose-500">*</span>
@@ -251,44 +269,43 @@
                         </div>
 
                         <!-- Student Name -->
-                        <div>
-                            <label class="block text-xs font-bold text-slate-800 uppercase mb-1.5 flex items-center gap-1">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-800 mb-1.5 flex items-center gap-1.5">
                                 <i class="fa-solid fa-user text-brand-700"></i>
                                 <span>اسم الطالب كاملاً (الثلاثي أو الرباعي)</span>
                                 <span class="text-rose-500">*</span>
                             </label>
-                            <input type="text" id="reg-student-name" required placeholder="أدخل اسم الطالب كاملاً" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-brand-600 focus:bg-white outline-none transition font-semibold">
+                            <input type="text" id="reg-student-name" required placeholder="أدخل اسم الطالب كاملاً كما هو في السجل المدرسي" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-brand-600 focus:bg-white outline-none transition font-semibold">
                         </div>
 
                         <!-- Area -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-800 uppercase mb-1.5 flex items-center gap-1">
+                            <label class="block text-xs font-bold text-slate-800 mb-1.5 flex items-center gap-1.5">
                                 <i class="fa-solid fa-location-dot text-brand-700"></i>
                                 <span>الإمارة / المنطقة السكنية</span>
                                 <span class="text-rose-500">*</span>
                             </label>
-                            <input type="text" id="reg-area" required placeholder="أدخل الإمارة والحي السكني" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-brand-600 focus:bg-white outline-none transition">
+                            <input type="text" id="reg-area" required placeholder="مثال: أبوظبي - مدينة خليفة" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-brand-600 focus:bg-white outline-none transition">
                         </div>
 
-                        <!-- Parent Phone (Key for Multi-Student Family) -->
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-bold text-slate-800 uppercase mb-1.5 flex items-center gap-1">
+                        <!-- Parent Phone -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-800 mb-1.5 flex items-center gap-1.5">
                                 <i class="fa-brands fa-whatsapp text-brand-600 text-sm"></i>
-                                <span>رقم هاتف ولي الأمر (معتمد لربط ومتابعة جميع الأبناء)</span>
+                                <span>رقم هاتف ولي الأمر (لربط جميع الأبناء)</span>
                                 <span class="text-rose-500">*</span>
                             </label>
                             <div class="relative">
                                 <input type="tel" id="reg-parent-phone" required dir="ltr" placeholder="05XXXXXXXX أو 9715XXXXXXXX" class="w-full text-right bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-brand-600 focus:bg-white outline-none transition font-semibold">
                                 <span class="absolute left-3 top-2.5 text-slate-400 text-xs"><i class="fa-solid fa-phone text-brand-600"></i></span>
                             </div>
-                            <span class="text-[11px] text-slate-500 mt-1 block">ملاحظة: يمكنك استخدام نفس رقم الهاتف لتسجيل بقية أبنائك، وستتمكن من استعراضهم معاً.</span>
                         </div>
                     </div>
 
                     <!-- Transport -->
-                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
-                        <div>
-                            <h4 class="text-xs sm:text-sm font-bold text-slate-800">خدمة المواصلات والنقل المدرسي</h4>
+                    <div class="bg-slate-50 p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <h4 class="text-xs sm:text-sm font-bold text-slate-900 truncate">خدمة المواصلات والنقل المدرسي</h4>
                             <p class="text-[11px] sm:text-xs text-slate-500">هل ترغب بالاشتراك في خدمة الحافلات المدرسية؟</p>
                         </div>
                         <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
@@ -298,30 +315,31 @@
                     </div>
 
                     <!-- Bank details -->
-                    <div class="pt-2 border-t border-slate-200 space-y-4">
+                    <div class="pt-3 border-t border-slate-200 space-y-3.5">
                         <h3 class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-2">
                             <i class="fa-solid fa-money-check-dollar text-brand-600"></i> بيانات التحويل المصرفي (بالدرهم الإماراتي - د.إ)
                         </h3>
                         
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">المبلغ المحول للطالب (د.إ) <span class="text-rose-500">*</span></label>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">المبلغ المحول للطالب (د.إ) <span class="text-rose-500">*</span></label>
                                 <div class="relative">
-                                    <input type="number" id="reg-amount" min="1" step="any" required placeholder="أدخل المبلغ المحول" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-brand-600 focus:bg-white outline-none transition font-bold">
+                                    <input type="number" id="reg-amount" min="1" step="any" required placeholder="أدخل المبلغ المحول" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-brand-600 focus:bg-white outline-none transition font-bold font-mono">
                                     <span class="absolute left-3 top-2.5 font-bold text-xs text-slate-400">د.إ</span>
                                 </div>
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">اسم البنك / جهة التحويل (كتابة يدوية) <span class="text-rose-500">*</span></label>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">اسم البنك / جهة التحويل <span class="text-rose-500">*</span></label>
                                 <input type="text" id="reg-bank-name" required placeholder="مثال: مصرف أبوظبي الإسلامي / بنك الإمارات دبي الوطني" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-brand-600 focus:bg-white outline-none transition font-semibold">
                             </div>
                         </div>
                     </div>
 
-                    <div class="pt-2">
-                        <button type="submit" id="btn-submit-reg" class="w-full bg-gradient-to-r from-brand-700 via-brand-800 to-slate-900 hover:from-brand-800 hover:to-slate-950 text-white font-black py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 text-sm sm:text-base">
-                            <i class="fa-solid fa-paper-plane"></i>
+                    <!-- Submit Button -->
+                    <div class="pt-3">
+                        <button type="submit" id="btn-submit-reg" class="w-full bg-gradient-to-r from-brand-700 via-brand-800 to-slate-900 hover:from-brand-800 hover:to-slate-950 active:scale-[0.99] text-white font-black py-3.5 sm:py-4 px-6 rounded-xl sm:rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 text-sm sm:text-base">
+                            <i class="fa-solid fa-paper-plane text-base"></i>
                             <span>إرسال وحفظ طلب التسجيل</span>
                         </button>
                     </div>
@@ -330,35 +348,33 @@
         </section>
 
         <!-- ======================================================== -->
-        <!-- VIEW 2: Parent Portal & Multi-Student Family Lookup      -->
-        <!-- (استعلام فردي بالآسيس أو استعلام عائلي لجميع الأبناء بالهاتف) -->
+        <!-- VIEW 2: Parent Portal & Family Lookup (استعلام الأبناء) -->
         <!-- ======================================================== -->
-        <section id="view-track" class="view-panel hidden transition-opacity duration-300">
-            <div class="max-w-4xl mx-auto space-y-6">
+        <section id="view-track" class="view-panel hidden transition-all duration-300">
+            <div class="max-w-4xl mx-auto space-y-5 sm:space-y-6">
                 <!-- Search Card -->
-                <div id="parent-login-card" class="max-w-xl mx-auto bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 sm:p-8">
-                    <div class="text-center mb-6">
-                        <div class="w-14 h-14 bg-brand-50 text-brand-700 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl border border-brand-100">
+                <div id="parent-login-card" class="max-w-xl mx-auto bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200/80 p-5 sm:p-8">
+                    <div class="text-center mb-5 sm:mb-6">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 bg-brand-50 text-brand-700 rounded-2xl flex items-center justify-center mx-auto mb-3 text-xl sm:text-2xl border border-brand-100">
                             <i class="fa-solid fa-users-viewfinder"></i>
                         </div>
-                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">بوابة استعلام ومتابعة أولياء الأمور</h2>
+                        <h2 class="text-lg sm:text-2xl font-black text-slate-900">بوابة استعلام ومتابعة أولياء الأمور</h2>
                         <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-                            اختر طريقة البحث لمتابعة حالة الاعتماد وطباعة إيصال كل طالب مستقل.
+                            استعرض حالة تسجيل كافة الأبناء مع إمكانية تحميل وطباعة إيصال معتمد ومختوم لكل طالب.
                         </p>
                     </div>
 
-                    <!-- Search Mode Switcher (Single vs Multi-Student) -->
-                    <div class="bg-slate-100 p-1 rounded-2xl flex items-center mb-5 text-xs font-bold">
-                        <button type="button" id="tab-mode-multi" onclick="switchTrackingMode('multi')" class="flex-1 py-2.5 rounded-xl transition text-center shadow-sm bg-white text-brand-800">
-                            <i class="fa-solid fa-people-roof ml-1"></i> لدي أكثر من طالب (استعلام عائلي بالهاتف)
+                    <!-- Mode Switcher -->
+                    <div class="bg-slate-100 p-1 rounded-2xl flex items-center mb-4 text-xs font-bold gap-1">
+                        <button type="button" id="tab-mode-multi" onclick="switchTrackingMode('multi')" class="flex-1 py-2 sm:py-2.5 rounded-xl transition text-center shadow-sm bg-white text-brand-800">
+                            <i class="fa-solid fa-people-roof ml-1"></i> استعلام عائلي (بالهاتف)
                         </button>
-                        <button type="button" id="tab-mode-single" onclick="switchTrackingMode('single')" class="flex-1 py-2.5 rounded-xl transition text-center text-slate-600 hover:text-slate-900">
+                        <button type="button" id="tab-mode-single" onclick="switchTrackingMode('single')" class="flex-1 py-2 sm:py-2.5 rounded-xl transition text-center text-slate-600 hover:text-slate-900">
                             <i class="fa-solid fa-user ml-1"></i> استعلام فردي (بالآسيس)
                         </button>
                     </div>
 
                     <form onsubmit="handleTrackingSearch(event)" class="space-y-4">
-                        <!-- SIS ID (Visible only in single mode) -->
                         <div id="wrapper-track-sis-id" class="hidden">
                             <label class="block text-xs font-bold text-slate-800 mb-1.5 flex items-center gap-1">
                                 <i class="fa-solid fa-hashtag text-brand-700"></i>
@@ -367,7 +383,6 @@
                             <input type="text" id="track-student-sis-id" placeholder="أدخل رقم الطالب أو الآسيس المسجل" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-brand-600 outline-none font-mono font-bold">
                         </div>
 
-                        <!-- Phone Number (Always required) -->
                         <div>
                             <label class="block text-xs font-bold text-slate-800 mb-1.5 flex items-center gap-1">
                                 <i class="fa-solid fa-phone text-brand-700"></i>
@@ -375,49 +390,46 @@
                             </label>
                             <input type="tel" id="track-parent-phone" required dir="ltr" placeholder="05XXXXXXXX أو 9715XXXXXXXX" class="w-full text-right bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-brand-600 outline-none font-semibold">
                             <span id="track-phone-help" class="text-[11px] text-brand-700 font-semibold mt-1 block">
-                                <i class="fa-solid fa-circle-info"></i> سيتم جلب وإظهار جميع الأبناء المسجلين بهذا الهاتف مع إيصالاتهم المعتمدة.
+                                <i class="fa-solid fa-circle-info"></i> سيتم عرض جميع الأبناء المسجلين بهذا الهاتف مع إيصالاتهم المعتمدة.
                             </span>
                         </div>
 
-                        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl transition flex items-center justify-center gap-2 shadow-md text-xs sm:text-sm">
+                        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl transition flex items-center justify-center gap-2 shadow-md text-xs sm:text-sm">
                             <i class="fa-solid fa-magnifying-glass"></i>
                             <span id="track-submit-text">عرض جميع الأبناء والطلبات</span>
                         </button>
                     </form>
 
-                    <div id="parent-login-error" class="hidden mt-4 bg-rose-50 rounded-2xl p-4 text-center border border-rose-200 text-rose-700">
-                        <i class="fa-solid fa-triangle-exclamation text-2xl mb-1 text-rose-500"></i>
-                        <h4 class="font-bold text-sm">لم يتم العثور على سجلات مطابقة</h4>
-                        <p class="text-xs text-slate-600 mt-1">تأكد من كتابة رقم الهاتف بدقة كما سُجل في استمارة التحويل، أو تأكد من إتمام تقديم الطلب بنجاح.</p>
+                    <div id="parent-login-error" class="hidden mt-4 bg-rose-50 rounded-2xl p-4 text-center border border-rose-200 text-rose-700 animate-fadeIn">
+                        <i class="fa-solid fa-triangle-exclamation text-xl mb-1 text-rose-500"></i>
+                        <h4 class="font-bold text-xs sm:text-sm">لم يتم العثور على سجلات مطابقة</h4>
+                        <p class="text-[11px] sm:text-xs text-slate-600 mt-1">تأكد من كتابة رقم الهاتف بدقة كما سُجل في استمارة التحويل.</p>
                     </div>
                 </div>
 
                 <!-- Multi-Student Parent Dashboard Panel -->
-                <div id="parent-dashboard-panel" class="hidden space-y-6">
-                    <!-- Family Header Card -->
-                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div id="parent-dashboard-panel" class="hidden space-y-4 sm:space-y-6">
+                    <div class="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center text-2xl flex-shrink-0 border border-brand-100">
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center text-xl sm:text-2xl flex-shrink-0 border border-brand-100">
                                 <i class="fa-solid fa-people-roof"></i>
                             </div>
-                            <div>
-                                <h3 class="text-base sm:text-lg font-black text-slate-900">سجل أبناء ولي الأمر</h3>
-                                <p class="text-xs text-slate-500" id="parent-family-phone-display"></p>
+                            <div class="min-w-0">
+                                <h3 class="text-sm sm:text-lg font-black text-slate-900 truncate">سجل أبناء ولي الأمر المعتمد</h3>
+                                <p class="text-[11px] sm:text-xs text-slate-500 truncate" id="parent-family-phone-display"></p>
                             </div>
                         </div>
 
-                        <!-- Stats Pills -->
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span id="pill-total-kids" class="bg-slate-100 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-200">الأبناء: 0</span>
-                            <span id="pill-approved-kids" class="bg-brand-50 text-brand-800 text-xs font-bold px-3 py-1.5 rounded-xl border border-brand-200">المعتمدين: 0</span>
-                            <button onclick="logoutParentDashboard()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                        <div class="flex items-center gap-2 flex-wrap justify-end">
+                            <span id="pill-total-kids" class="bg-slate-100 text-slate-800 text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200">الأبناء: 0</span>
+                            <span id="pill-approved-kids" class="bg-brand-50 text-brand-800 text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-xl border border-brand-200">المعتمدين: 0</span>
+                            <button onclick="logoutParentDashboard()" class="bg-slate-900 hover:bg-slate-800 text-white text-[11px] sm:text-xs font-bold px-3.5 py-1.5 rounded-xl transition flex items-center gap-1.5 shadow-sm">
                                 <i class="fa-solid fa-arrow-right-from-bracket"></i> استعلام آخر
                             </button>
                         </div>
                     </div>
 
-                    <!-- Container for individual child cards -->
-                    <div id="tracking-result-container" class="space-y-6"></div>
+                    <div id="tracking-result-container" class="space-y-4 sm:space-y-6"></div>
                 </div>
             </div>
         </section>
@@ -425,18 +437,18 @@
         <!-- ========================================== -->
         <!-- VIEW 3: Restricted Accountant Login        -->
         <!-- ========================================== -->
-        <section id="view-admin-login" class="view-panel hidden transition-opacity duration-300">
-            <div class="max-w-md mx-auto bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-8">
-                <div class="text-center mb-6">
-                    <div class="w-14 h-14 bg-slate-900 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl shadow-md">
+        <section id="view-admin-login" class="view-panel hidden transition-all duration-300">
+            <div class="max-w-md mx-auto bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-8">
+                <div class="text-center mb-5 sm:mb-6">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 bg-slate-900 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 text-xl sm:text-2xl shadow-md">
                         <i class="fa-solid fa-lock"></i>
                     </div>
-                    <h2 class="text-xl sm:text-2xl font-black text-slate-900">بوابة الإدارة المالية المقيدة</h2>
-                    <p class="text-xs text-slate-500 mt-1">تسجيل دخول مشفر للمحاسب المعتمد فقط</p>
+                    <h2 class="text-lg sm:text-2xl font-black text-slate-900">بوابة الإدارة المالية المقيدة</h2>
+                    <p class="text-xs text-slate-500 mt-1">تسجيل دخول للمحاسب المالي المعتمد فقط</p>
                     <div id="login-lockout-notice" class="hidden mt-3 p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-bold leading-relaxed"></div>
                 </div>
 
-                <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <form onsubmit="handleAdminLogin(event)" class="space-y-3.5 sm:space-y-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">اسم مستخدم المحاسب</label>
                         <input type="text" id="admin-user-input" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-brand-600 outline-none">
@@ -445,14 +457,14 @@
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور السرية</label>
                         <input type="password" id="admin-pass-input" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-brand-600 outline-none">
                     </div>
-                    <button type="submit" id="btn-admin-login" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold py-3.5 rounded-xl transition shadow-md flex items-center justify-center gap-2 text-xs sm:text-sm">
+                    <button type="submit" id="btn-admin-login" class="w-full bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl transition shadow-md flex items-center justify-center gap-2 text-xs sm:text-sm">
                         <i class="fa-solid fa-key"></i>
                         <span>فتح لوحة المحاسبة</span>
                     </button>
                 </form>
                 
                 <div class="mt-4 text-center">
-                    <span class="text-[11px] text-slate-400">الحساب الافتراضي: <code class="font-bold text-slate-700">admin / admin123</code></span>
+                    <span class="text-[11px] text-slate-400">الحساب التجريبي الافتراضي: <code class="font-bold text-slate-700">admin / admin123</code></span>
                 </div>
             </div>
         </section>
@@ -460,123 +472,126 @@
         <!-- ========================================== -->
         <!-- VIEW 4: Professional Accountant Dashboard  -->
         <!-- ========================================== -->
-        <section id="view-admin" class="view-panel hidden transition-opacity duration-300 space-y-6">
+        <section id="view-admin" class="view-panel hidden transition-all duration-300 space-y-4 sm:space-y-6">
             <!-- Header Bar -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-3xl shadow-sm border border-slate-200">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-sm border border-slate-200">
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h2 class="text-lg sm:text-2xl font-black text-slate-900">لوحة الإدارة والتحصيل المالي</h2>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h2 class="text-base sm:text-2xl font-black text-slate-900">لوحة الإدارة والتحصيل المالي</h2>
                         <span class="bg-brand-100 text-brand-800 text-[10px] font-black px-2.5 py-0.5 rounded-full border border-brand-200 flex items-center gap-1">
                             <i class="fa-solid fa-shield-halved"></i> معتمدة
                         </span>
                     </div>
-                    <p class="text-xs text-slate-500 mt-1">المحاسب المالي المسؤول: <span id="current-accountant-name-display" class="font-bold text-brand-700"></span></p>
+                    <p class="text-xs text-slate-500 mt-1">المحاسب المسؤول: <span id="current-accountant-name-display" class="font-bold text-brand-700"></span></p>
                 </div>
                 
                 <!-- Action Controls -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="openSecuritySettingsModal()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
-                        <i class="fa-solid fa-key"></i> إعدادات الأمان
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <button onclick="openSecuritySettingsModal()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1 shadow-sm">
+                        <i class="fa-solid fa-key"></i> <span class="hidden xs:inline">الأمان</span>
                     </button>
-                    <button onclick="exportToExcel()" class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
-                        <i class="fa-solid fa-file-excel"></i> تصدير Excel
+                    <button onclick="exportToExcel()" class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1 shadow-sm">
+                        <i class="fa-solid fa-file-excel"></i> <span class="hidden xs:inline">تصدير Excel</span>
                     </button>
-                    <button onclick="showAuditLogsModal()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
-                        <i class="fa-solid fa-shield-halved"></i> سجل العمليات
+                    <button onclick="showAuditLogsModal()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1 shadow-sm">
+                        <i class="fa-solid fa-clock-rotate-left"></i> <span class="hidden xs:inline">السجل</span>
                     </button>
-                    <button onclick="handleAdminLogout()" class="bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-lock"></i> قفل اللوحة
+                    <button onclick="handleAdminLogout()" class="bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1">
+                        <i class="fa-solid fa-lock"></i> خروج
                     </button>
                 </div>
             </div>
 
             <!-- Metric Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+                <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
-                        <span class="text-[11px] sm:text-xs font-bold text-slate-500">إجمالي طلبات الطلاب</span>
-                        <h3 id="stat-total-orders" class="text-xl sm:text-2xl font-black text-slate-900 mt-1">0</h3>
+                        <span class="text-[10px] sm:text-xs font-bold text-slate-500 block">إجمالي الطلبات</span>
+                        <h3 id="stat-total-orders" class="text-lg sm:text-2xl font-black text-slate-900 mt-0.5">0</h3>
                     </div>
-                    <div class="w-10 h-10 sm:w-12 sm:h-12 bg-slate-100 text-slate-700 rounded-xl flex items-center justify-center text-lg sm:text-xl flex-shrink-0">
+                    <div class="w-9 h-9 sm:w-12 sm:h-12 bg-slate-100 text-slate-700 rounded-xl flex items-center justify-center text-sm sm:text-xl flex-shrink-0">
                         <i class="fa-solid fa-folder-open"></i>
                     </div>
                 </div>
 
-                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
-                        <span class="text-[11px] sm:text-xs font-bold text-amber-600">بانتظار التدقيق</span>
-                        <h3 id="stat-pending-orders" class="text-xl sm:text-2xl font-black text-amber-600 mt-1">0</h3>
+                        <span class="text-[10px] sm:text-xs font-bold text-amber-600 block">بانتظار التدقيق</span>
+                        <h3 id="stat-pending-orders" class="text-lg sm:text-2xl font-black text-amber-600 mt-0.5">0</h3>
                     </div>
-                    <div class="w-10 h-10 sm:w-12 sm:h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-lg sm:text-xl flex-shrink-0">
+                    <div class="w-9 h-9 sm:w-12 sm:h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-sm sm:text-xl flex-shrink-0">
                         <i class="fa-solid fa-clock-rotate-left"></i>
                     </div>
                 </div>
 
-                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
-                        <span class="text-[11px] sm:text-xs font-bold text-brand-700">الطلبات المعتمدة</span>
-                        <h3 id="stat-approved-orders" class="text-xl sm:text-2xl font-black text-brand-700 mt-1">0</h3>
+                        <span class="text-[10px] sm:text-xs font-bold text-brand-700 block">الطلبات المعتمدة</span>
+                        <h3 id="stat-approved-orders" class="text-lg sm:text-2xl font-black text-brand-700 mt-0.5">0</h3>
                     </div>
-                    <div class="w-10 h-10 sm:w-12 sm:h-12 bg-brand-50 text-brand-700 rounded-xl flex items-center justify-center text-lg sm:text-xl flex-shrink-0">
+                    <div class="w-9 h-9 sm:w-12 sm:h-12 bg-brand-50 text-brand-700 rounded-xl flex items-center justify-center text-sm sm:text-xl flex-shrink-0">
                         <i class="fa-solid fa-circle-check"></i>
                     </div>
                 </div>
 
-                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
-                        <span class="text-[11px] sm:text-xs font-bold text-slate-700">المحصل الفعلي المعتمد</span>
-                        <h3 id="stat-total-revenue" class="text-base sm:text-xl font-black text-slate-900 mt-1">0 د.إ</h3>
+                        <span class="text-[10px] sm:text-xs font-bold text-slate-700 block">المحصل الفعلي</span>
+                        <h3 id="stat-total-revenue" class="text-sm sm:text-xl font-black text-slate-900 mt-0.5">0 د.إ</h3>
                     </div>
-                    <div class="w-10 h-10 sm:w-12 sm:h-12 bg-emerald-50 text-brand-800 rounded-xl flex items-center justify-center text-lg sm:text-xl flex-shrink-0">
+                    <div class="w-9 h-9 sm:w-12 sm:h-12 bg-emerald-50 text-brand-800 rounded-xl flex items-center justify-center text-sm sm:text-xl flex-shrink-0">
                         <i class="fa-solid fa-wallet"></i>
                     </div>
                 </div>
             </div>
 
             <!-- Filters -->
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3 items-center justify-between">
+            <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-2.5 sm:gap-3 items-center justify-between">
                 <div class="relative w-full md:w-96">
-                    <input type="text" id="admin-search-input" onkeyup="filterApplications()" placeholder="بحث باسم الطالب، رقم الآسيس، الهوية، هاتف ولي الأمر..." class="w-full pl-4 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-brand-600 outline-none">
-                    <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-3.5 text-slate-400"></i>
+                    <input type="text" id="admin-search-input" onkeyup="filterApplications()" placeholder="بحث باسم الطالب، الآسيس، الهوية، الهاتف..." class="w-full pl-4 pr-9 py-2 sm:py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-brand-600 outline-none">
+                    <i class="fa-solid fa-magnifying-glass absolute right-3 top-2.5 sm:top-3 text-slate-400 text-xs"></i>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
-                    <select id="admin-filter-status" onchange="filterApplications()" class="bg-slate-50 border border-slate-300 text-xs rounded-xl px-3 py-2.5 outline-none font-semibold">
+                    <select id="admin-filter-status" onchange="filterApplications()" class="flex-1 md:flex-initial bg-slate-50 border border-slate-300 text-xs rounded-xl px-2.5 py-2 sm:py-2.5 outline-none font-semibold">
                         <option value="ALL">جميع الحالات</option>
-                        <option value="pending">بانتظار التحقق من التحويل</option>
+                        <option value="pending">بانتظار التحقق</option>
                         <option value="under_review">مراجعة الإشعار</option>
                         <option value="approved">تم الاعتماد</option>
                         <option value="rejected">مرفوض</option>
                     </select>
 
-                    <select id="admin-filter-year" onchange="filterApplications()" class="bg-slate-50 border border-slate-300 text-xs rounded-xl px-3 py-2.5 outline-none font-semibold">
-                        <option value="ALL">جميع السنوات الدراسية</option>
+                    <select id="admin-filter-year" onchange="filterApplications()" class="flex-1 md:flex-initial bg-slate-50 border border-slate-300 text-xs rounded-xl px-2.5 py-2 sm:py-2.5 outline-none font-semibold">
+                        <option value="ALL">جميع السنوات</option>
                     </select>
                 </div>
             </div>
 
             <!-- Applications Table -->
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-2 sm:p-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[11px] text-slate-500 md:hidden">
+                    <span><i class="fa-solid fa-arrows-left-right ml-1"></i> مرر أفقياً لعرض كامل بيانات الجدول</span>
+                </div>
                 <div class="overflow-x-auto custom-scrollbar">
-                    <table class="w-full text-right text-sm min-w-[950px]">
+                    <table class="w-full text-right text-xs sm:text-sm min-w-[850px]">
                         <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-xs uppercase">
                             <tr>
-                                <th class="p-4">المرجع / التاريخ</th>
-                                <th class="p-4">بيانات الطالب (الآسيس / الهوية)</th>
-                                <th class="p-4">السنة / الفصل</th>
-                                <th class="p-4">المبلغ المعلن والبنك</th>
-                                <th class="p-4">الموقف المالي</th>
-                                <th class="p-4">الحالة</th>
-                                <th class="p-4 text-center">الإجراءات</th>
+                                <th class="p-3.5">المرجع / التاريخ</th>
+                                <th class="p-3.5">بيانات الطالب (الآسيس / الهوية)</th>
+                                <th class="p-3.5">السنة / الفصل</th>
+                                <th class="p-3.5">المبلغ المحول والبنك</th>
+                                <th class="p-3.5">الموقف المالي</th>
+                                <th class="p-3.5">الحالة</th>
+                                <th class="p-3.5 text-center">الإجراءات</th>
                             </tr>
                         </thead>
                         <tbody id="applications-table-body" class="divide-y divide-slate-100 font-medium"></tbody>
                     </table>
                 </div>
 
-                <div id="no-records-msg" class="hidden p-12 text-center text-slate-400">
-                    <i class="fa-solid fa-inbox text-4xl mb-3 text-slate-300"></i>
-                    <p class="font-bold text-sm">لا توجد طلبات مسجلة حالياً</p>
+                <div id="no-records-msg" class="hidden p-8 sm:p-12 text-center text-slate-400">
+                    <i class="fa-solid fa-inbox text-3xl sm:text-4xl mb-2 text-slate-300"></i>
+                    <p class="font-bold text-xs sm:text-sm">لا توجد طلبات مسجلة حالياً</p>
                 </div>
             </div>
         </section>
@@ -584,12 +599,12 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500 font-semibold">
-        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <p>جميع الحقوق محفوظة &copy; <span id="current-year">2026</span> نظام التحصيل والتسجيل المدرسي - دولة الإمارات</p>
-            <div class="flex items-center gap-4 text-slate-600">
-                <span class="flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-brand-600"></i> نظام تحصيل مشفر وآمن</span>
-                <span class="flex items-center gap-1.5"><i class="fa-solid fa-people-roof text-brand-600"></i> دعم متكامل لتسجيل ومتابعة العائلات</span>
+    <footer class="bg-white border-t border-slate-200 py-5 mt-auto text-center text-xs text-slate-500 font-semibold">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+            <p>جميع الحقوق محفوظة &copy; <span id="current-year">2026</span> منصة التسجيل والتحصيل المدرسي - دولة الإمارات</p>
+            <div class="flex items-center gap-3 text-slate-600 text-[11px]">
+                <span class="flex items-center gap-1"><i class="fa-solid fa-shield-halved text-brand-600"></i> نظام تحصيل مشفر</span>
+                <span class="flex items-center gap-1"><i class="fa-solid fa-cloud-arrow-up text-brand-600"></i> مزامنة سحابية لحظية</span>
             </div>
         </div>
     </footer>
@@ -597,51 +612,51 @@
     <!-- ========================================== -->
     <!-- MODAL: Accountant Profile & Security Mgmt  -->
     <!-- ========================================== -->
-    <div id="security-settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 max-h-[92vh] overflow-y-auto">
-            <div class="p-5 sm:p-6 bg-gradient-to-r from-slate-900 to-rose-950 text-white flex items-center justify-between">
+    <div id="security-settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl sm:rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 max-h-[92dvh] overflow-y-auto">
+            <div class="p-4 sm:p-5 bg-gradient-to-r from-slate-900 to-rose-950 text-white flex items-center justify-between">
                 <div>
-                    <h3 class="text-base sm:text-lg font-black flex items-center gap-2">
+                    <h3 class="text-sm sm:text-base font-black flex items-center gap-2">
                         <i class="fa-solid fa-user-shield text-rose-500"></i> إعدادات أمان حساب المحاسبة
                     </h3>
-                    <p class="text-[11px] sm:text-xs text-rose-200 mt-1">تحديث اسم المستخدم، كلمة المرور ورقم واتساب المدرسة</p>
+                    <p class="text-[10px] sm:text-xs text-rose-200 mt-0.5">تحديث اسم المستخدم، كلمة المرور ورقم واتساب المدرسة</p>
                 </div>
-                <button onclick="closeSecuritySettingsModal()" class="text-slate-400 hover:text-white p-2">
-                    <i class="fa-solid fa-xmark text-xl"></i>
+                <button onclick="closeSecuritySettingsModal()" class="text-slate-400 hover:text-white p-1.5">
+                    <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
 
-            <form onsubmit="handleSaveSecuritySettings(event)" class="p-5 sm:p-6 space-y-4">
+            <form onsubmit="handleSaveSecuritySettings(event)" class="p-4 sm:p-6 space-y-3.5">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم المحاسب المالي (الظاهر في الإيصالات الرسمية)</label>
-                    <input type="text" id="setting-accountant-name" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 outline-none font-semibold">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم المحاسب المالي (يظهر في الإيصالات الرسمية)</label>
+                    <input type="text" id="setting-accountant-name" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 outline-none font-semibold">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">رقم واتساب المدرسة لاستلام إشعارات التحويل</label>
-                    <input type="tel" id="setting-school-wa" required dir="ltr" placeholder="9715XXXXXXXX" class="w-full text-right bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 outline-none font-semibold">
+                    <input type="tel" id="setting-school-wa" required dir="ltr" placeholder="9715XXXXXXXX" class="w-full text-right bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 outline-none font-semibold">
                     <span class="text-[10px] text-slate-400">الصيغة الدولية بدون (+) مثال: 971501234567</span>
                 </div>
 
-                <div class="pt-3 border-t">
+                <div class="pt-2 border-t">
                     <label class="block text-xs font-bold text-slate-700 mb-1">اسم مستخدم المحاسب الجديد</label>
-                    <input type="text" id="setting-username" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 outline-none font-semibold">
+                    <input type="text" id="setting-username" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 outline-none font-semibold">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور الجديدة</label>
-                    <input type="password" id="setting-password" required minlength="6" placeholder="اكتب كلمة مرور قوية" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 outline-none">
+                    <input type="password" id="setting-password" required minlength="6" placeholder="اكتب كلمة مرور قوية" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 outline-none">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">تأكيد كلمة المرور الجديدة</label>
-                    <input type="password" id="setting-password-confirm" required minlength="6" placeholder="أعد كتابة كلمة المرور" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 outline-none">
+                    <input type="password" id="setting-password-confirm" required minlength="6" placeholder="أعد كتابة كلمة المرور" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 outline-none">
                 </div>
 
-                <div class="pt-3 flex items-center justify-end gap-2">
-                    <button type="button" onclick="closeSecuritySettingsModal()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl">إلغاء</button>
-                    <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md flex items-center gap-1.5">
-                        <i class="fa-solid fa-lock"></i> حفظ التحديثات الأمنية
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeSecuritySettingsModal()" class="px-3.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl">إلغاء</button>
+                    <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md flex items-center gap-1.5">
+                        <i class="fa-solid fa-lock"></i> حفظ التحديثات
                     </button>
                 </div>
             </form>
@@ -651,30 +666,30 @@
     <!-- ========================================== -->
     <!-- MODAL: Edit Student Details               -->
     <!-- ========================================== -->
-    <div id="edit-student-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto">
-            <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between bg-blue-50/70 rounded-t-3xl">
+    <div id="edit-student-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl sm:rounded-3xl shadow-2xl max-w-2xl w-full max-h-[92dvh] overflow-y-auto">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-blue-50/70 rounded-t-2xl">
                 <div>
-                    <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                    <h3 class="text-sm sm:text-base font-black text-slate-900 flex items-center gap-1.5">
                         <i class="fa-solid fa-user-pen text-blue-700"></i> تعديل بيانات الطالب والطلب
                     </h3>
-                    <p class="text-xs text-slate-500">الرقم المرجعي: <span id="edit-ref-display" class="font-bold font-mono text-blue-700"></span></p>
+                    <p class="text-[11px] text-slate-500">المرجع: <span id="edit-ref-display" class="font-bold font-mono text-blue-700"></span></p>
                 </div>
-                <button onclick="closeEditStudentModal()" class="text-slate-400 hover:text-slate-600 p-2">
-                    <i class="fa-solid fa-xmark text-xl"></i>
+                <button onclick="closeEditStudentModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
 
-            <form onsubmit="handleSaveStudentEdit(event)" class="p-5 sm:p-6 space-y-4">
+            <form onsubmit="handleSaveStudentEdit(event)" class="p-4 sm:p-6 space-y-3.5">
                 <input type="hidden" id="edit-app-id">
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">السنة الدراسية <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">السنة الدراسية</label>
                         <select id="edit-academic-year" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-blue-600"></select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">الفصل الدراسي <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الفصل الدراسي</label>
                         <select id="edit-semester" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-blue-600">
                             <option value="الفصل الدراسي الأول">الفصل الدراسي الأول</option>
                             <option value="الفصل الدراسي الثاني">الفصل الدراسي الثاني</option>
@@ -682,72 +697,66 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">رقم الطالب / الآسيس (SIS ID) <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">رقم الطالب / الآسيس</label>
                         <input type="text" id="edit-student-sis-id" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-mono outline-none focus:ring-2 focus:ring-blue-600">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">رقم الهوية <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">رقم الهوية</label>
                         <input type="text" id="edit-national-id" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-mono outline-none focus:ring-2 focus:ring-blue-600">
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">اسم الطالب كاملاً <span class="text-rose-500">*</span></label>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">اسم الطالب كاملاً</label>
                         <input type="text" id="edit-student-name" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-blue-600 font-semibold">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">الإمارة / المنطقة السكنية <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الإمارة / المنطقة</label>
                         <input type="text" id="edit-area" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-blue-600">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">رقم هاتف ولي الأمر <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">رقم هاتف ولي الأمر</label>
                         <input type="tel" id="edit-parent-phone" required dir="ltr" class="w-full text-right bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-blue-600 font-semibold">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">اسم البنك / جهة التحويل <span class="text-rose-500">*</span></label>
-                        <input type="text" id="edit-bank-name" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-blue-600">
                     </div>
                 </div>
 
-                <!-- Transport Toggle -->
-                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-800">الاشتراك في خدمة المواصلات المدرسية</span>
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-800">خدمة النقل المدرسي</span>
                     <label class="relative inline-flex items-center cursor-pointer">
                         <input type="checkbox" id="edit-transport" class="sr-only peer">
                         <div class="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                     </label>
                 </div>
 
-                <!-- Financial Details -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-slate-100">
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">المبلغ المعلن (د.إ)</label>
-                        <input type="number" id="edit-claimed-amount" min="0" step="any" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-600">
+                        <label class="block text-[10px] font-bold text-slate-600 mb-1">المبلغ المعلن (د.إ)</label>
+                        <input type="number" id="edit-claimed-amount" min="0" step="any" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold outline-none">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">الرسوم المقررة (د.إ)</label>
-                        <input type="number" id="edit-total-fees" min="0" step="any" oninput="calculateEditBalance()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-600">
+                        <label class="block text-[10px] font-bold text-slate-600 mb-1">الرسوم المقررة</label>
+                        <input type="number" id="edit-total-fees" min="0" step="any" oninput="calculateEditBalance()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold outline-none">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">المستلم الفعلي (د.إ)</label>
-                        <input type="number" id="edit-received-amount" min="0" step="any" oninput="calculateEditBalance()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-blue-600">
+                        <label class="block text-[10px] font-bold text-slate-600 mb-1">المستلم الفعلي</label>
+                        <input type="number" id="edit-received-amount" min="0" step="any" oninput="calculateEditBalance()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold outline-none">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">المتبقي (د.إ)</label>
-                        <input type="number" id="edit-remaining-amount" readonly class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-rose-600 outline-none">
+                        <label class="block text-[10px] font-bold text-slate-600 mb-1">المتبقي</label>
+                        <input type="number" id="edit-remaining-amount" readonly class="w-full bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-rose-600 outline-none">
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات المحاسب الإدارية</label>
-                    <input type="text" id="edit-notes" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-blue-600">
+                    <input type="text" id="edit-notes" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm outline-none">
                 </div>
 
-                <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <button type="button" onclick="deleteApplicationPermanently(document.getElementById('edit-app-id').value)" class="bg-rose-50 hover:bg-rose-100 text-rose-700 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
-                        <i class="fa-solid fa-trash-can"></i> حذف السجل نهائياً
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+                    <button type="button" onclick="deleteApplicationPermanently(document.getElementById('edit-app-id').value)" class="bg-rose-50 hover:bg-rose-100 text-rose-700 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-trash-can"></i> حذف السجل
                     </button>
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="closeEditStudentModal()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200 rounded-xl">إلغاء</button>
-                        <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2 rounded-xl text-xs font-bold shadow-md flex items-center gap-1.5">
+                        <button type="button" onclick="closeEditStudentModal()" class="px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl">إلغاء</button>
+                        <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md flex items-center gap-1.5">
                             <i class="fa-solid fa-floppy-disk"></i> حفظ التعديلات
                         </button>
                     </div>
@@ -757,23 +766,23 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL: Review & Financial Audit & Approve  -->
+    <!-- MODAL: Financial Audit & Approve           -->
     <!-- ========================================== -->
-    <div id="action-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto">
-            <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50 rounded-t-3xl">
+    <div id="action-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl sm:rounded-3xl shadow-2xl max-w-2xl w-full max-h-[92dvh] overflow-y-auto">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50 rounded-t-2xl">
                 <div>
-                    <h3 class="text-base sm:text-lg font-black text-slate-900">تدقيق الحساب واعتماد المقعد</h3>
+                    <h3 class="text-sm sm:text-base font-black text-slate-900">تدقيق الحساب واعتماد المقعد</h3>
                     <p class="text-xs text-slate-500">الرقم المرجعي: <span id="modal-ref-id" class="font-bold font-mono text-brand-700"></span></p>
                 </div>
-                <button onclick="closeActionModal()" class="text-slate-400 hover:text-slate-600 p-2">
-                    <i class="fa-solid fa-xmark text-xl"></i>
+                <button onclick="closeActionModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
 
-            <div class="p-5 sm:p-6 space-y-5">
+            <div class="p-4 sm:p-6 space-y-4">
                 <!-- Info Summary -->
-                <div class="bg-brand-50/60 rounded-2xl p-4 border border-brand-100 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="bg-brand-50/60 rounded-xl p-3.5 sm:p-4 border border-brand-100 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                     <div><span class="text-slate-500">رقم الطالب / الآسيس:</span> <span id="modal-student-sis-id" class="font-mono font-bold text-slate-900 block"></span></div>
                     <div><span class="text-slate-500">رقم الهوية:</span> <span id="modal-national-id" class="font-mono font-bold text-slate-900 block"></span></div>
                     <div><span class="text-slate-500">اسم الطالب:</span> <span id="modal-student-name" class="font-bold text-slate-900 block"></span></div>
@@ -784,72 +793,70 @@
                 </div>
 
                 <!-- Financial Verification Form -->
-                <div class="space-y-4">
+                <div class="space-y-3.5">
                     <h4 class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-2">
-                        <i class="fa-solid fa-calculator text-brand-700"></i> التدقيق المالي الفعلي (بعد مطابقة الحساب البنكي)
+                        <i class="fa-solid fa-calculator text-brand-700"></i> التدقيق المالي الفعلي
                     </h4>
                     
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">الرسوم الإجمالية (د.إ)</label>
                             <input type="number" id="modal-total-fees" oninput="calculateBalance()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold focus:ring-2 focus:ring-brand-600 outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">المبلغ الفعلي المستلم (د.إ)</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">المستلم الفعلي (د.إ)</label>
                             <input type="number" id="modal-received-amount" oninput="calculateBalance()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold focus:ring-2 focus:ring-brand-600 outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">المبلغ المتبقي (د.إ)</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">المتبقي (د.إ)</label>
                             <input type="number" id="modal-remaining-amount" readonly class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-rose-600 outline-none">
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">حالة الاعتماد المالي والتسجيل</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">حالة الاعتماد المالي</label>
                             <select id="modal-status-select" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold outline-none">
                                 <option value="pending">بانتظار التحقق من وصول المبلغ</option>
                                 <option value="under_review">طلب مراجعة / إشعار غير واضح</option>
-                                <option value="approved">تم الاعتماد (تم تأكيد استلام الرسوم)</option>
+                                <option value="approved">تم الاعتماد (تأكيد استلام الرسوم)</option>
                                 <option value="rejected">مرفوض (الحوالة لم تصل أو غير صحيحة)</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات المحاسب لولي الأمر</label>
-                            <input type="text" id="modal-notes" placeholder="ملاحظات تظهر لولي الأمر في التتبع" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm outline-none">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات تظهر لولي الأمر</label>
+                            <input type="text" id="modal-notes" placeholder="ملاحظات توضيحية لولي الأمر" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm outline-none">
                         </div>
                     </div>
                 </div>
 
-                <!-- WhatsApp Quick Action Suite -->
-                <div class="bg-brand-50/70 border border-brand-200 rounded-2xl p-4 space-y-3">
+                <!-- WhatsApp Actions -->
+                <div class="bg-brand-50/70 border border-brand-200 rounded-xl p-3 sm:p-4 space-y-2">
                     <h5 class="text-xs font-bold text-brand-950 flex items-center gap-1.5">
                         <i class="fa-brands fa-whatsapp text-brand-600 text-base"></i> أدوات التواصل الفوري مع ولي الأمر
                     </h5>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <button onclick="sendWhatsAppAction('request_slip')" class="bg-white border border-brand-300 hover:bg-brand-100 text-brand-900 text-xs font-bold py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                        <button onclick="sendWhatsAppAction('request_slip')" class="bg-white border border-brand-300 hover:bg-brand-100 text-brand-900 text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
                             <i class="fa-solid fa-receipt"></i> طلب صورة الإشعار
                         </button>
-                        <button onclick="sendWhatsAppAction('confirm_payment')" class="bg-white border border-brand-300 hover:bg-brand-100 text-brand-900 text-xs font-bold py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                        <button onclick="sendWhatsAppAction('confirm_payment')" class="bg-white border border-brand-300 hover:bg-brand-100 text-brand-900 text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
                             <i class="fa-solid fa-check-double"></i> إشعار بالاعتماد
                         </button>
-                        <button onclick="sendWhatsAppAction('send_receipt')" class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition shadow-sm">
+                        <button onclick="sendWhatsAppAction('send_receipt')" class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition shadow-sm">
                             <i class="fa-solid fa-file-invoice-dollar"></i> إرسال السند المالي
                         </button>
                     </div>
                 </div>
             </div>
 
-            <div class="p-4 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 rounded-b-3xl">
+            <div class="p-3 sm:p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2 rounded-b-2xl">
+                <button onclick="openReceiptPreview(currentSelectedApp.id)" class="text-brand-700 hover:bg-brand-100 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-eye"></i> معاينة الإيصال
+                </button>
                 <div class="flex items-center gap-2">
-                    <button onclick="openReceiptPreview(currentSelectedApp.id)" class="text-brand-700 hover:bg-brand-100 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
-                        <i class="fa-solid fa-eye"></i> معاينة الإيصال PDF
-                    </button>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="closeActionModal()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200 rounded-xl">إلغاء</button>
-                    <button onclick="saveApplicationChanges()" class="bg-brand-700 hover:bg-brand-800 text-white px-5 py-2 rounded-xl text-xs font-bold shadow-md flex items-center gap-1.5">
-                        <i class="fa-solid fa-circle-check"></i> حفظ التحديثات والاعتماد
+                    <button onclick="closeActionModal()" class="px-3.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200 rounded-xl">إلغاء</button>
+                    <button onclick="saveApplicationChanges()" class="bg-brand-700 hover:bg-brand-800 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-check"></i> حفظ والاعتماد
                     </button>
                 </div>
             </div>
@@ -857,44 +864,43 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL: Official Financial Receipt (PDF)    -->
-    <!-- (إيصال رسمي مستقل ومختوم لكل طالب)         -->
+    <!-- MODAL: Official Receipt (PDF Printable)    -->
     <!-- ========================================== -->
-    <div id="receipt-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[95vh] overflow-y-auto">
-            <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-100 rounded-t-3xl">
-                <span class="text-xs font-bold text-slate-700">سند قبض وإيصال مالي إلكتروني رسمي مستقل للطالب</span>
-                <div class="flex items-center gap-2">
+    <div id="receipt-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-2xl sm:rounded-3xl shadow-2xl max-w-2xl w-full max-h-[96dvh] overflow-y-auto">
+            <div class="p-3.5 sm:p-4 border-b border-slate-100 flex items-center justify-between bg-slate-100 rounded-t-2xl">
+                <span class="text-xs font-bold text-slate-800">سند قبض وإيصال مالي إلكتروني معتمد رسمياً</span>
+                <div class="flex items-center gap-1.5">
                     <button onclick="downloadReceiptPDF()" class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
-                        <i class="fa-solid fa-download"></i> تحميل PDF
+                        <i class="fa-solid fa-download"></i> PDF
                     </button>
                     <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
                         <i class="fa-solid fa-print"></i> طباعة
                     </button>
-                    <button onclick="closeReceiptModal()" class="text-slate-400 hover:text-slate-700 p-1 mr-2">
+                    <button onclick="closeReceiptModal()" class="text-slate-400 hover:text-slate-700 p-1 mr-1">
                         <i class="fa-solid fa-xmark text-lg"></i>
                     </button>
                 </div>
             </div>
 
             <!-- Printable Receipt Area -->
-            <div id="printable-receipt" class="p-6 sm:p-8 bg-white font-sans text-slate-900 space-y-6 border border-slate-100 m-2 sm:m-4 rounded-2xl">
+            <div id="printable-receipt" class="p-4 sm:p-8 bg-white font-sans text-slate-900 space-y-5 border border-slate-100 m-2 rounded-2xl">
                 <!-- Header -->
-                <div class="flex items-center justify-between border-b-2 border-slate-900 pb-5">
+                <div class="flex items-center justify-between border-b-2 border-slate-900 pb-4">
                     <div>
-                        <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">مدرسة التميز الدولية الحديثة</h2>
-                        <p class="text-xs text-slate-500 font-semibold mt-0.5">قسم الشؤون المالية والحسابات - دولة الإمارات</p>
-                        <p class="text-[10px] text-slate-400">الرقم الضريبي TRN: 100349281700003</p>
+                        <h2 class="text-base sm:text-xl font-black text-slate-900">مدرسة الثروات الوطنيه الحديثة</h2>
+                        <p class="text-[11px] sm:text-xs text-slate-500 font-semibold mt-0.5">قسم الشؤون المالية والحسابات - دولة الإمارات</p>
+                        <p class="text-[10px] text-slate-400 font-mono">الرقم الضريبي TRN: 100349281700003</p>
                     </div>
                     <div class="text-left">
-                        <span class="inline-block bg-brand-800 text-white text-[11px] sm:text-xs font-extrabold px-3 py-1 rounded">إيصال مالي معتمد</span>
-                        <div class="text-xs font-mono font-bold mt-2 text-slate-700">رقم السند: <span id="rec-serial-no" class="text-brand-700 font-black"></span></div>
-                        <div class="text-[11px] text-slate-500">التاريخ: <span id="rec-date"></span></div>
+                        <span class="inline-block bg-brand-800 text-white text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded">إيصال مالي معتمد</span>
+                        <div class="text-xs font-mono font-bold mt-1.5 text-slate-800">رقم السند: <span id="rec-serial-no" class="text-brand-700 font-black"></span></div>
+                        <div class="text-[10px] sm:text-[11px] text-slate-500">التاريخ: <span id="rec-date"></span></div>
                     </div>
                 </div>
 
                 <!-- Info Grid -->
-                <div class="grid grid-cols-2 gap-3 sm:gap-4 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div class="grid grid-cols-2 gap-2.5 sm:gap-4 text-xs bg-slate-50 p-3 sm:p-4 rounded-xl border border-slate-200">
                     <div><span class="text-slate-500">رقم الطالب / الآسيس:</span> <span id="rec-student-sis-id" class="font-mono font-extrabold text-slate-900 block text-xs sm:text-sm"></span></div>
                     <div><span class="text-slate-500">رقم الهوية:</span> <span id="rec-national-id" class="font-mono font-extrabold text-slate-900 block text-xs sm:text-sm"></span></div>
                     <div><span class="text-slate-500">اسم الطالب:</span> <span id="rec-student-name" class="font-extrabold text-slate-900 block text-xs sm:text-sm"></span></div>
@@ -908,38 +914,39 @@
                 <table class="w-full text-right text-xs border border-slate-200">
                     <thead class="bg-slate-100 font-bold border-b border-slate-200">
                         <tr>
-                            <th class="p-3">البيان المالي</th>
-                            <th class="p-3 text-center">الرسوم المقررة</th>
-                            <th class="p-3 text-center">المبلغ المستلم الفعلي</th>
-                            <th class="p-3 text-center">المبلغ المتبقي</th>
+                            <th class="p-2.5 sm:p-3">البيان المالي</th>
+                            <th class="p-2.5 sm:p-3 text-center">الرسوم المقررة</th>
+                            <th class="p-2.5 sm:p-3 text-center">المستلم الفعلي</th>
+                            <th class="p-2.5 sm:p-3 text-center">المتبقي</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-200">
                         <tr>
-                            <td class="p-3 font-bold">الرسوم الدراسية المقررة للطالب (بالدرهم الإماراتي)</td>
-                            <td id="rec-table-total" class="p-3 text-center font-bold">0 د.إ</td>
-                            <td id="rec-table-received" class="p-3 text-center font-extrabold text-brand-700 bg-brand-50">0 د.إ</td>
-                            <td id="rec-table-remaining" class="p-3 text-center font-extrabold text-rose-700 bg-rose-50">0 د.إ</td>
+                            <td class="p-2.5 sm:p-3 font-bold">الرسوم الدراسية المعتمدة للطالب (بالدرهم الإماراتي)</td>
+                            <td id="rec-table-total" class="p-2.5 sm:p-3 text-center font-bold">0 د.إ</td>
+                            <td id="rec-table-received" class="p-2.5 sm:p-3 text-center font-extrabold text-brand-700 bg-brand-50">0 د.إ</td>
+                            <td id="rec-table-remaining" class="p-2.5 sm:p-3 text-center font-extrabold text-rose-700 bg-rose-50">0 د.إ</td>
                         </tr>
                     </tbody>
                 </table>
 
-                <!-- Signatures -->
-                <div class="pt-6 border-t border-slate-200 flex items-center justify-between text-xs">
+                <!-- Signatures & Official Stamp -->
+                <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-xs">
                     <div>
                         <p class="text-slate-500">المحاسب المالي المعتمد:</p>
                         <p id="rec-accountant" class="font-bold text-slate-900 mt-1"></p>
                         <span class="text-[10px] text-brand-700 font-bold"><i class="fa-solid fa-circle-check"></i> تم التدقيق والمطابقة المصرفية واعتماد المقعد</span>
                     </div>
                     <div class="text-center">
-                        <div class="w-16 h-16 sm:w-20 sm:h-20 border-2 border-dashed border-brand-300 rounded-full flex items-center justify-center text-brand-700 text-[10px] uppercase font-bold rotate-12">
-                            ختم الإدارة المالية
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 border-2 border-dashed border-brand-400 rounded-full flex flex-col items-center justify-center text-brand-800 text-[9px] uppercase font-bold rotate-6 bg-brand-50/50">
+                            <span>الإدارة المالية</span>
+                            <span class="text-[8px] text-brand-600 font-mono">VERIFIED</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="text-center pt-2">
-                    <p class="text-[10px] text-slate-400">إيصال مالي إلكتروني معتمد رسمياً عبر منصة التحصيل المالي المباشر.</p>
+                <div class="text-center pt-2 border-t border-dashed border-slate-200">
+                    <p class="text-[10px] text-slate-400">سند مالي إلكتروني معتمد رسمياً وصادر من النظام السحابي لتحصيل الرسوم.</p>
                 </div>
             </div>
         </div>
@@ -948,10 +955,10 @@
     <!-- ========================================== -->
     <!-- MODAL: Audit Trail Log                     -->
     <!-- ========================================== -->
-    <div id="audit-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 max-h-[85vh] flex flex-col">
+    <div id="audit-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl sm:rounded-3xl shadow-2xl max-w-2xl w-full p-4 sm:p-6 space-y-3 max-h-[85dvh] flex flex-col">
             <div class="flex items-center justify-between border-b pb-3">
-                <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                <h3 class="text-xs sm:text-base font-bold text-slate-900 flex items-center gap-2">
                     <i class="fa-solid fa-clock-rotate-left text-brand-700"></i> سجل العمليات وتدقيق الحسابات (Audit Trail)
                 </h3>
                 <button onclick="closeAuditModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
@@ -974,7 +981,7 @@
             window.top.location = window.self.location;
         }
 
-        // 2. إعدادات Firebase
+        // 2. إعدادات Firebase مع تفعيل ميزة العمل بدون إنترنت (Offline-First Persistence)
         const firebaseConfig = {
             apiKey: "AIzaSyAia2Nje-C2G8duVMfS4Y9WRg8gJo4yFng",
             authDomain: "fees-app-25a20.firebaseapp.com",
@@ -988,15 +995,32 @@
         let isFirebaseActive = false;
 
         try {
-            if (firebase && firebase.initializeApp) {
+            if (typeof firebase !== 'undefined' && firebase.initializeApp) {
                 firebase.initializeApp(firebaseConfig);
                 db = firebase.firestore();
                 isFirebaseActive = true;
+                
+                // تفعيل التخزين المؤقت المحلي للفايربيس لضمان الحفظ حتى عند ضعف الشبكة
+                db.enablePersistence({ synchronizeTabs: true }).catch(err => {
+                    console.log('Firebase Persistence Info:', err.code);
+                });
             }
         } catch (e) {
-            console.warn("Firebase running in offline storage mode.");
+            console.warn("Firebase initialized with local fallback.");
             isFirebaseActive = false;
         }
+
+        // مراقبة الاتصال بالإنترنت
+        function updateOnlineStatus() {
+            const badge = document.getElementById('connectivity-badge');
+            if (!navigator.onLine) {
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
 
         // 3. درع الأمان وتوحيد الأرقام
         const SECURITY_GUARD = {
@@ -1077,7 +1101,7 @@
             const defaultAuth = {
                 username: "admin",
                 password: "admin123",
-                accountantName: "المحاسب المالي",
+                accountantName: "المحاسب المالي المعتمد",
                 schoolWhatsApp: "971500000000"
             };
             const stored = localStorage.getItem(AUTH_STORAGE_KEY);
@@ -1088,7 +1112,7 @@
             localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authData));
         }
 
-        // 5. التخزين المحلي والعمليات
+        // 5. التخزين المزدوج وقاعدة البيانات
         const LOCAL_STORAGE_KEY = "UAE_SCHOOL_FEES_DATA_STORE";
         const AUDIT_STORAGE_KEY = "UAE_SCHOOL_AUDIT_LOGS_STORE";
 
@@ -1105,14 +1129,31 @@
             localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(logs));
         }
 
-        // الاستماع اللحظي لتحديثات السيرفر
+        // حفظ احترافي في Firebase مع دعم التزامن الفوري
+        async function persistApplicationToDB(appData) {
+            if (isFirebaseActive && db) {
+                try {
+                    await db.collection('applications').doc(appData.id).set(appData, { merge: true });
+                } catch (err) {
+                    console.warn("Offline or sync pending for Firestore:", err);
+                }
+            }
+        }
+
+        // الاستماع اللحظي لتحديثات قاعدة البيانات (Realtime Sync)
         function setupRealtimeListener() {
             if (!isFirebaseActive || !db) return;
             db.collection('applications').onSnapshot(snapshot => {
                 const remoteApps = [];
                 snapshot.forEach(doc => remoteApps.push(doc.data()));
                 if (remoteApps.length > 0) {
-                    saveStoredApplications(remoteApps);
+                    // دمج البيانات السحابية مع المحلية بدقة
+                    const localApps = getStoredApplications();
+                    const mergedMap = new Map();
+                    [...localApps, ...remoteApps].forEach(item => mergedMap.set(item.id, item));
+                    const finalApps = Array.from(mergedMap.values());
+                    saveStoredApplications(finalApps);
+
                     if (isAdminLoggedIn && currentView === 'admin') {
                         filterApplications();
                     }
@@ -1120,7 +1161,7 @@
                         renderParentDashboard(currentParentSession.phone, currentParentSession.sisId);
                     }
                 }
-            }, err => console.log("Realtime sync active locally"));
+            }, err => console.log("Realtime sync fallback active"));
         }
 
         // 6. التوجيه (Router)
@@ -1128,7 +1169,7 @@
         let isAdminLoggedIn = false;
         let currentSelectedApp = null;
         let currentParentSession = null;
-        let trackingMode = 'multi'; // 'multi' (by phone) or 'single' (by SIS + phone)
+        let trackingMode = 'multi';
 
         function navigate(viewName) {
             currentView = viewName;
@@ -1174,7 +1215,7 @@
             if (editYearSelect) editYearSelect.innerHTML = '';
             if (filterYearSelect) filterYearSelect.innerHTML = '<option value="ALL">جميع السنوات الدراسية</option>';
 
-            for (let y = 2026; y <= 2050; y++) {
+            for (let y = 2026; y <= 2040; y++) {
                 const yearStr = `${y}/${y + 1}`;
                 const opt = document.createElement('option');
                 opt.value = yearStr;
@@ -1196,7 +1237,7 @@
             }
         }
 
-        // 8. إرسال وحفظ الطلب وتفريغ الحقول فوراً
+        // 8. إرسال وحفظ الطلب وتفريغ الحقول فوراً مع الحفظ السحابي
         async function handleRegistrationSubmit(event) {
             event.preventDefault();
 
@@ -1204,8 +1245,7 @@
             if (botTrap) return;
 
             const btn = document.getElementById('btn-submit-reg');
-            btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ والإرسال...`;
+            const originalBtnContent = btn.innerHTML;
 
             const studentSisId = SECURITY_GUARD.sanitize(toWesternDigits(document.getElementById('reg-student-sis-id').value.trim()));
             const nationalId = SECURITY_GUARD.sanitize(toWesternDigits(document.getElementById('reg-national-id').value.trim()));
@@ -1227,12 +1267,10 @@
             );
 
             if (isDuplicate) {
-                btn.disabled = false;
-                btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> <span>إرسال وحفظ طلب التسجيل</span>`;
                 Swal.fire({
                     icon: 'warning',
                     title: 'الطلب مسجل مسبقاً!',
-                    text: `هذا الطالب مسجل لدينا بالفعل للعام ${academicYear} (${semester}). يمكنك الدخول إلى بوابة أولياء الأمور للاستعلام عن حالته.`,
+                    text: `هذا الطالب مسجل لدينا بالفعل للعام ${academicYear} (${semester}). يمكنك الدخول إلى بوابة أولياء الأمور للاستعلام عن حالته وطباعة إيصاله.`,
                     confirmButtonText: 'الانتقال لبوابة المتابعة',
                     confirmButtonColor: '#047857'
                 }).then((r) => {
@@ -1247,6 +1285,7 @@
                 return;
             }
 
+            // توليد مرجع رسمي للطلب
             const randomSuffix = Math.floor(1000 + Math.random() * 9000);
             const refNumber = `REF-${academicYear.split('/')[0]}-${randomSuffix}`;
             const newAppId = 'APP-UAE-' + Date.now();
@@ -1270,30 +1309,21 @@
                 status: 'pending',
                 receiptSerial: '',
                 accountantName: '',
-                notes: 'تم استلام الطلب وبانتظار التدقيق والمطابقة من المحاسبة',
+                notes: 'تم استلام الطلب وبانتظار التدقيق والمطابقة المصرفية من الإدارة المالية',
                 createdAt: new Date().toISOString()
             };
 
-            // حفظ الطلب فوراً في التخزين
+            // 1. الحفظ المحلي المباشر لضمان عدم ضياع أي بيانات
             applications.unshift(newApplication);
             saveStoredApplications(applications);
 
-            if (isFirebaseActive && db) {
-                try {
-                    await db.collection('applications').doc(newAppId).set(newApplication);
-                } catch (e) {
-                    console.warn("Saved to local storage fallback");
-                }
-            }
-
-            logAuditAction('تسجيل طالب جديد', `الطالب: ${studentName} [آسيس: ${studentSisId}] بمبلغ: ${claimedAmount} د.إ`, 'ولي الأمر');
-
-            // تفريغ الحقول وإعادة تعيين النموذج بالكامل
+            // 2. تفريغ الحقول وإعادة النموذج للحالة الأولى فوراً
             document.getElementById('registration-form').reset();
             populateAcademicYears();
 
-            btn.disabled = false;
-            btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> <span>إرسال وحفظ طلب التسجيل</span>`;
+            // 3. الحفظ السحابي في قاعدة بيانات Firebase بشكل احترافي في الخلفية
+            persistApplicationToDB(newApplication);
+            logAuditAction('تسجيل طالب جديد', `الطالب: ${studentName} [آسيس: ${studentSisId}] بمبلغ: ${claimedAmount} د.إ`, 'ولي الأمر');
 
             const adminConfig = getAdminCredentials();
             const waText = encodeURIComponent(
@@ -1310,26 +1340,26 @@
             );
             const waLink = `https://wa.me/${adminConfig.schoolWhatsApp}?text=${waText}`;
 
-            // نافذة الإشعار بنجاح الحفظ والإرسال وتفريغ الحقول
+            // 4. إظهار رسالة «تم الإرسال والحفظ بنجاح» فوراً للمستخدم
             Swal.fire({
                 icon: 'success',
                 title: 'تم الإرسال والحفظ بنجاح!',
                 html: `
-                    <div class="text-right text-xs sm:text-sm space-y-3 font-sans">
+                    <div class="text-right text-xs sm:text-sm space-y-3 font-sans mt-2">
                         <div class="bg-brand-50 p-3.5 rounded-2xl border border-brand-200">
-                            <p class="font-bold text-brand-900 text-sm">تم استلام طلب الطالب وإدراجه لدى المحاسبة المالية للمطابقة.</p>
+                            <p class="font-bold text-brand-900 text-sm">تم استلام طلب الطالب وحفظه بنجاح في قاعدة البيانات.</p>
                             <p class="text-slate-600 text-xs mt-1">الرقم المرجعي: <span class="text-brand-800 font-mono font-black text-sm">${refNumber}</span></p>
                             <p class="text-slate-600 text-xs">اسم الطالب: <span class="font-bold text-slate-900">${studentName}</span></p>
                             <p class="text-slate-600 text-xs">رقم الآسيس: <span class="font-mono font-bold text-slate-900">${studentSisId}</span></p>
                         </div>
                         <p class="text-slate-600 text-xs leading-relaxed">
-                            تم تفريغ الحقول بنجاح. إذا كان لديك <strong>أبناء آخرين</strong> يمكنك تسجيلهم الآن مباشرة، أو الانتقال لبوابة ولي الأمر لمتابعة كافة الأبناء معاً.
+                            تم تفريغ الحقول بنجاح. إذا كان لديك <strong>أبناء آخرين</strong> يمكنك تسجيلهم الآن مباشرة، أو الانتقال لبوابة متابعة الأبناء لاستخراج إيصالاتهم.
                         </p>
                     </div>
                 `,
                 showDenyButton: true,
                 showCancelButton: true,
-                confirmButtonText: '<i class="fa-brands fa-whatsapp text-base ml-1"></i> إرسال الإشعار عبر واتساب',
+                confirmButtonText: '<i class="fa-brands fa-whatsapp text-base ml-1"></i> إرسال الإشعار للمحاسب عبر واتساب',
                 confirmButtonColor: '#25D366',
                 denyButtonText: '<i class="fa-solid fa-users-viewfinder ml-1"></i> متابعة الأبناء الآن',
                 denyButtonColor: '#0f172a',
@@ -1344,7 +1374,7 @@
                     document.getElementById('track-parent-phone').value = parentPhone;
                     handleTrackingSearch();
                 } else {
-                    // تسجيل طالب آخر - ملء هاتف ولي الأمر والمنطقة تلقائياً للراحة
+                    // ملء هاتف ولي الأمر والمنطقة تلقائياً لسرعة تسجيل الأخ التالي
                     document.getElementById('reg-parent-phone').value = parentPhone;
                     document.getElementById('reg-area').value = area;
                     document.getElementById('reg-bank-name').value = bankName;
@@ -1365,16 +1395,16 @@
             const submitText = document.getElementById('track-submit-text');
 
             if (mode === 'multi') {
-                tabMulti.className = "flex-1 py-2.5 rounded-xl transition text-center shadow-sm bg-white text-brand-800 font-bold";
-                tabSingle.className = "flex-1 py-2.5 rounded-xl transition text-center text-slate-600 hover:text-slate-900 font-bold";
+                tabMulti.className = "flex-1 py-2 sm:py-2.5 rounded-xl transition text-center shadow-sm bg-white text-brand-800 font-bold";
+                tabSingle.className = "flex-1 py-2 sm:py-2.5 rounded-xl transition text-center text-slate-600 hover:text-slate-900 font-bold";
                 sisWrapper.classList.add('hidden');
                 sisInput.required = false;
                 phoneLabel.textContent = "رقم هاتف ولي الأمر (المسجل لجميع الأبناء)";
                 phoneHelp.classList.remove('hidden');
                 submitText.textContent = "عرض جميع الأبناء والطلبات";
             } else {
-                tabSingle.className = "flex-1 py-2.5 rounded-xl transition text-center shadow-sm bg-white text-brand-800 font-bold";
-                tabMulti.className = "flex-1 py-2.5 rounded-xl transition text-center text-slate-600 hover:text-slate-900 font-bold";
+                tabSingle.className = "flex-1 py-2 sm:py-2.5 rounded-xl transition text-center shadow-sm bg-white text-brand-800 font-bold";
+                tabMulti.className = "flex-1 py-2 sm:py-2.5 rounded-xl transition text-center text-slate-600 hover:text-slate-900 font-bold";
                 sisWrapper.classList.remove('hidden');
                 sisInput.required = true;
                 phoneLabel.textContent = "رقم هاتف ولي الأمر للتأكيد";
@@ -1383,7 +1413,7 @@
             }
         }
 
-        // 10. بوابة متابعة أولياء الأمور (عرض جميع الأبناء ولكل طالب إيصال مستقل)
+        // 10. بوابة متابعة أولياء الأمور
         async function handleTrackingSearch(event) {
             if (event) event.preventDefault();
 
@@ -1395,10 +1425,8 @@
 
             let matched = [];
             if (trackingMode === 'multi') {
-                // البحث عن كافة الطلاب المسجلين برقم هاتف ولي الأمر
                 matched = applications.filter(a => phonesMatch(a.parentPhone, rawPhone));
             } else {
-                // استعلام محدد بالآسيس ورقم الهاتف
                 matched = applications.filter(a => 
                     toWesternDigits(a.studentSisId).trim().toLowerCase() === sisIdNormalized &&
                     phonesMatch(a.parentPhone, rawPhone)
@@ -1442,7 +1470,7 @@
             const totalKids = matched.length;
             const approvedKids = matched.filter(a => a.status === 'approved').length;
 
-            document.getElementById('parent-family-phone-display').textContent = `رقم الهاتف المعتمد: ${rawPhone} | عدد الأبناء المسجلين: (${totalKids})`;
+            document.getElementById('parent-family-phone-display').textContent = `الهاتف: ${rawPhone} | عدد الأبناء: (${totalKids})`;
             document.getElementById('pill-total-kids').textContent = `إجمالي الأبناء: ${totalKids}`;
             document.getElementById('pill-approved-kids').textContent = `المعتمدين: ${approvedKids}`;
 
@@ -1452,51 +1480,50 @@
             container.innerHTML = matched.map((app, index) => {
                 const isApproved = (app.status === 'approved');
                 
-                // Stepper styling
                 const step1Class = "step-done";
                 const step2Class = isApproved ? "step-done" : (app.status === 'under_review' ? "step-active" : "step-active");
                 const step3Class = isApproved ? "step-done" : "border-slate-300 text-slate-400 bg-white";
 
                 return `
-                    <div class="bg-white rounded-3xl shadow-xl border ${isApproved ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-slate-200'} overflow-hidden transition">
-                        <!-- Top Banner with Student Identification -->
-                        <div class="p-5 sm:p-6 ${isApproved ? 'bg-gradient-to-r from-brand-900 to-slate-900 text-white' : 'bg-slate-900 text-white'} flex flex-wrap items-center justify-between gap-3">
+                    <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl border ${isApproved ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-slate-200'} overflow-hidden transition-all">
+                        <!-- Top Banner -->
+                        <div class="p-4 sm:p-6 ${isApproved ? 'bg-gradient-to-r from-brand-950 via-brand-900 to-slate-900 text-white' : 'bg-slate-900 text-white'} flex flex-wrap items-center justify-between gap-3">
                             <div class="flex items-center gap-3">
                                 <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center font-bold text-xs text-white border border-white/20">
                                     #${index + 1}
                                 </span>
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <span class="text-xs text-slate-300">الرقم المرجعي:</span>
+                                        <span class="text-xs text-slate-300">المرجع:</span>
                                         <span class="font-mono font-extrabold text-xs text-emerald-400">${app.refNumber}</span>
                                     </div>
-                                    <h3 class="text-base sm:text-lg font-black mt-0.5">${app.studentName}</h3>
+                                    <h3 class="text-sm sm:text-lg font-black mt-0.5">${app.studentName}</h3>
                                 </div>
                             </div>
                             <div>
                                 ${isApproved ? `
-                                    <div class="bg-emerald-500 text-white px-4 py-2 rounded-2xl font-black text-xs sm:text-sm flex items-center gap-2 shadow-lg">
-                                        <i class="fa-solid fa-circle-check text-base"></i>
+                                    <div class="bg-emerald-500 text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-lg">
+                                        <i class="fa-solid fa-circle-check text-sm sm:text-base"></i>
                                         <span>تم الاعتماد رسمياً</span>
                                     </div>
                                 ` : (app.status === 'under_review' ? `
-                                    <div class="bg-blue-600 text-white px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5">
+                                    <div class="bg-blue-600 text-white px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5">
                                         <i class="fa-solid fa-spinner fa-spin"></i> جاري مراجعة الإشعار
                                     </div>
                                 ` : (app.status === 'rejected' ? `
-                                    <div class="bg-rose-600 text-white px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5">
+                                    <div class="bg-rose-600 text-white px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5">
                                         <i class="fa-solid fa-circle-xmark"></i> لم يتم الاعتماد
                                     </div>
                                 ` : `
-                                    <div class="bg-amber-500 text-white px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5">
+                                    <div class="bg-amber-500 text-white px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5">
                                         <i class="fa-solid fa-clock-rotate-left"></i> بانتظار التحقق من التحويل
                                     </div>
                                 `))}
                             </div>
                         </div>
 
-                        <!-- Progress Timeline Stepper -->
-                        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-100">
+                        <!-- Stepper -->
+                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-100">
                             <div class="grid grid-cols-3 gap-2 text-center text-xs">
                                 <div class="flex flex-col items-center">
                                     <div class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs mb-1 border ${step1Class}">
@@ -1519,43 +1546,41 @@
                             </div>
                         </div>
 
-                        <div class="p-5 sm:p-6 space-y-4">
-                            <!-- Status Notification Box -->
+                        <div class="p-4 sm:p-6 space-y-4">
                             ${isApproved ? `
-                                <div class="bg-brand-50 border-r-4 border-brand-600 p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="bg-brand-50 border-r-4 border-brand-600 p-3.5 sm:p-4 rounded-xl sm:rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                     <div>
-                                        <h4 class="font-black text-brand-900 text-sm flex items-center gap-2">
-                                            <i class="fa-solid fa-circle-check text-brand-600 text-lg"></i>
+                                        <h4 class="font-black text-brand-900 text-xs sm:text-sm flex items-center gap-1.5">
+                                            <i class="fa-solid fa-circle-check text-brand-600 text-base"></i>
                                             تم اعتماد المقعد وتأكيد الرسوم للطالب (${app.studentName}) بنجاح.
                                         </h4>
-                                        <p class="text-xs text-brand-800 mt-1">
-                                            رقم السند المالي: <strong class="font-mono text-slate-900">${app.receiptSerial || 'معتمد'}</strong> | المحاسب: ${app.accountantName || 'قسم الحسابات'}
+                                        <p class="text-[11px] sm:text-xs text-brand-800 mt-0.5">
+                                            رقم السند: <strong class="font-mono text-slate-900">${app.receiptSerial || 'معتمد'}</strong> | المحاسب: ${app.accountantName || 'قسم الحسابات'}
                                         </p>
                                     </div>
-                                    <button onclick="openReceiptPreview('${app.id}')" class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-md flex-shrink-0 transition">
+                                    <button onclick="openReceiptPreview('${app.id}')" class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-md flex-shrink-0 transition">
                                         <i class="fa-solid fa-file-pdf"></i> إيصال الطالب PDF
                                     </button>
                                 </div>
                             ` : `
                                 <div class="bg-slate-50 border-r-4 border-amber-500 p-3.5 rounded-xl text-xs text-slate-700 font-semibold leading-relaxed">
-                                    طلب الطالب قيد المراجعة والمطابقة البنكية من قبل المحاسبة المالية. فور مطابقة الحوالة ستتحول الحالة إلى <strong>(تم الاعتماد)</strong> وسيتاح الإيصال المالي الرسمي.
+                                    طلب الطالب قيد المراجعة والمطابقة المصرفية من قبل المحاسبة المالية. فور مطابقة الحوالة ستتحول الحالة إلى <strong>(تم الاعتماد)</strong> وسيتاح الإيصال المالي المعتمد.
                                     ${app.notes ? `<div class="mt-1 text-slate-500 font-normal"><strong>ملاحظة المحاسب:</strong> ${app.notes}</div>` : ''}
                                 </div>
                             `}
 
-                            <!-- Student Info Grid -->
-                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs bg-slate-50/70 p-4 rounded-2xl border border-slate-200">
-                                <div><span class="text-slate-500">رقم الطالب / الآسيس:</span> <span class="font-mono font-bold text-slate-900 block text-xs sm:text-sm">${app.studentSisId}</span></div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 text-xs bg-slate-50/70 p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200">
+                                <div><span class="text-slate-500">رقم الآسيس:</span> <span class="font-mono font-bold text-slate-900 block text-xs sm:text-sm">${app.studentSisId}</span></div>
                                 <div><span class="text-slate-500">رقم الهوية:</span> <span class="font-mono font-bold text-slate-900 block text-xs sm:text-sm">${app.nationalId}</span></div>
                                 <div><span class="text-slate-500">العام والفصل:</span> <span class="font-bold text-slate-900 block">${app.academicYear} - ${app.semester}</span></div>
-                                <div><span class="text-slate-500">جهة التحويل المصرفي:</span> <span class="font-bold text-slate-900 block">${app.bankName}</span></div>
-                                <div><span class="text-slate-500">المبلغ المحول للطالب:</span> <span class="font-black text-brand-800 block text-xs sm:text-sm">${app.claimedAmount || 0} د.إ</span></div>
-                                <div><span class="text-slate-500">المواصلات المدرسية:</span> <span class="font-bold text-slate-900 block">${app.transport ? 'مشترك بالحافلة' : 'بدون مواصلات'}</span></div>
+                                <div><span class="text-slate-500">جهة التحويل:</span> <span class="font-bold text-slate-900 block">${app.bankName}</span></div>
+                                <div><span class="text-slate-500">المبلغ المحول:</span> <span class="font-black text-brand-800 block text-xs sm:text-sm">${app.claimedAmount || 0} د.إ</span></div>
+                                <div><span class="text-slate-500">خدمة المواصلات:</span> <span class="font-bold text-slate-900 block">${app.transport ? 'مشترك بالحافلة' : 'بدون مواصلات'}</span></div>
                             </div>
 
-                            <div class="flex items-center justify-between pt-2 border-t">
-                                <a href="https://wa.me/${adminConfig.schoolWhatsApp}?text=${encodeURIComponent('السلام عليكم، استفسار بشأن الطالب: ' + app.studentName + ' - رقم الآسيس: ' + app.studentSisId + ' - المرجع: ' + app.refNumber)}" target="_blank" class="text-xs font-bold text-brand-700 hover:text-brand-800 flex items-center gap-1.5 bg-brand-50 px-3 py-2 rounded-xl border border-brand-200">
-                                    <i class="fa-brands fa-whatsapp text-brand-600 text-base"></i> التواصل مع المحاسب بشأن الطالب
+                            <div class="flex items-center justify-between pt-2 border-t flex-wrap gap-2">
+                                <a href="https://wa.me/${adminConfig.schoolWhatsApp}?text=${encodeURIComponent('السلام عليكم، استفسار بشأن الطالب: ' + app.studentName + ' - رقم الآسيس: ' + app.studentSisId + ' - المرجع: ' + app.refNumber)}" target="_blank" class="text-xs font-bold text-brand-700 hover:text-brand-800 flex items-center gap-1.5 bg-brand-50 px-3 py-1.5 rounded-xl border border-brand-200">
+                                    <i class="fa-brands fa-whatsapp text-brand-600 text-sm"></i> محادثة المحاسب
                                 </a>
                                 ${isApproved ? `
                                     <button onclick="openReceiptPreview('${app.id}')" class="text-xs font-bold text-slate-700 hover:text-brand-800 flex items-center gap-1">
@@ -1611,7 +1636,7 @@
             if (usernameInput === adminConfig.username && passwordInput === adminConfig.password) {
                 SECURITY_GUARD.resetFailedAttempts();
                 isAdminLoggedIn = true;
-                logAuditAction('تسجيل دخول ناجح', `تسجيل الدخول للمحاسب: ${adminConfig.accountantName}`, adminConfig.accountantName);
+                logAuditAction('تسجيل دخول ناجح', `المحاسب: ${adminConfig.accountantName}`, adminConfig.accountantName);
                 
                 Swal.fire({
                     icon: 'success',
@@ -1631,7 +1656,7 @@
                     Swal.fire({
                         icon: 'error',
                         title: 'تم قفل الدخول!',
-                        text: `تم استنفاد المحاولات. تم تجميد تسجيل الدخول مؤقتاً لحماية المنصة.`,
+                        text: `تم استنفاد المحاولات. تم تجميد الدخول لحماية البيانات.`,
                         confirmButtonColor: '#e11d48'
                     });
                 } else {
@@ -1752,60 +1777,60 @@
             noRecords.classList.add('hidden');
             tbody.innerHTML = filtered.map(app => {
                 let statusBadge = '';
-                if (app.status === 'pending') statusBadge = '<span class="px-2.5 py-1 bg-amber-100 text-amber-800 rounded-lg text-xs font-bold">بانتظار التحقق</span>';
-                else if (app.status === 'under_review') statusBadge = '<span class="px-2.5 py-1 bg-blue-100 text-blue-800 rounded-lg text-xs font-bold">مراجعة الإشعار</span>';
-                else if (app.status === 'approved') statusBadge = '<span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-lg text-xs font-bold flex items-center gap-1 w-fit"><i class="fa-solid fa-circle-check"></i> تم الاعتماد</span>';
-                else statusBadge = '<span class="px-2.5 py-1 bg-rose-100 text-rose-800 rounded-lg text-xs font-bold">مرفوض</span>';
+                if (app.status === 'pending') statusBadge = '<span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-lg text-xs font-bold whitespace-nowrap">بانتظار التحقق</span>';
+                else if (app.status === 'under_review') statusBadge = '<span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-lg text-xs font-bold whitespace-nowrap">مراجعة الإشعار</span>';
+                else if (app.status === 'approved') statusBadge = '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-lg text-xs font-bold flex items-center gap-1 w-fit whitespace-nowrap"><i class="fa-solid fa-circle-check"></i> تم الاعتماد</span>';
+                else statusBadge = '<span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded-lg text-xs font-bold whitespace-nowrap">مرفوض</span>';
 
                 const formattedDate = new Date(app.createdAt).toLocaleDateString('ar-AE');
 
                 return `
                     <tr class="hover:bg-slate-50 transition">
-                        <td class="p-4">
+                        <td class="p-3 sm:p-4">
                             <span class="font-mono font-bold text-brand-800 block">${app.refNumber}</span>
-                            <span class="text-[11px] text-slate-400">${formattedDate}</span>
+                            <span class="text-[10px] sm:text-[11px] text-slate-400">${formattedDate}</span>
                         </td>
-                        <td class="p-4">
+                        <td class="p-3 sm:p-4">
                             <span class="font-bold text-slate-900 block">${app.studentName}</span>
-                            <div class="text-xs text-slate-500 font-mono flex flex-wrap gap-2 mt-0.5">
-                                <span class="bg-slate-100 px-1.5 py-0.5 rounded text-brand-800 font-bold">آسيس: ${app.studentSisId}</span>
+                            <div class="text-[11px] text-slate-500 font-mono flex flex-wrap gap-1.5 mt-0.5">
+                                <span class="bg-slate-100 px-1 py-0.5 rounded text-brand-800 font-bold">آسيس: ${app.studentSisId}</span>
                                 <span>هوية: ${app.nationalId}</span>
                                 <span><i class="fa-brands fa-whatsapp text-brand-600"></i> ${app.parentPhone}</span>
                             </div>
                         </td>
-                        <td class="p-4">
+                        <td class="p-3 sm:p-4">
                             <span class="text-xs font-bold text-slate-800 block">${app.academicYear}</span>
-                            <span class="text-[11px] text-slate-500">${app.semester}</span>
+                            <span class="text-[10px] text-slate-500">${app.semester}</span>
                         </td>
-                        <td class="p-4">
+                        <td class="p-3 sm:p-4">
                             <span class="font-black text-slate-900">${app.claimedAmount} د.إ</span>
-                            <span class="text-[11px] text-slate-600 font-semibold block">${app.bankName}</span>
+                            <span class="text-[10px] text-slate-600 font-semibold block truncate max-w-[150px]">${app.bankName}</span>
                         </td>
-                        <td class="p-4">
+                        <td class="p-3 sm:p-4">
                             <div class="text-xs">
                                 <span class="text-brand-700 font-bold">المستلم: ${app.receivedAmount || 0} د.إ</span>
-                                <span class="text-rose-600 font-bold block text-[11px]">المتبقي: ${app.remainingAmount || 0} د.إ</span>
+                                <span class="text-rose-600 font-bold block text-[10px]">المتبقي: ${app.remainingAmount || 0} د.إ</span>
                             </div>
                         </td>
-                        <td class="p-4">${statusBadge}</td>
-                        <td class="p-4 text-center">
-                            <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                        <td class="p-3 sm:p-4">${statusBadge}</td>
+                        <td class="p-3 sm:p-4 text-center">
+                            <div class="flex items-center justify-center gap-1 flex-wrap">
                                 ${app.status !== 'approved' ? `
-                                    <button onclick="quickApproveApplication('${app.id}')" title="اعتماد فوري" class="bg-brand-700 hover:bg-brand-800 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm">
+                                    <button onclick="quickApproveApplication('${app.id}')" title="اعتماد فوري" class="bg-brand-700 hover:bg-brand-800 text-white px-2.5 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm">
                                         <i class="fa-solid fa-check"></i> اعتماد
                                     </button>
                                 ` : ''}
-                                <button onclick="openActionModal('${app.id}')" title="تدقيق ومطابقة الحساب" class="bg-slate-100 text-slate-800 hover:bg-slate-200 px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1">
-                                    <i class="fa-solid fa-calculator"></i> تدقيق
+                                <button onclick="openActionModal('${app.id}')" title="تدقيق ومطابقة" class="bg-slate-100 text-slate-800 hover:bg-slate-200 px-2 py-1 rounded-xl text-xs font-bold transition">
+                                    <i class="fa-solid fa-calculator"></i>
                                 </button>
-                                <button onclick="openEditStudentModal('${app.id}')" title="تعديل بيانات الطالب" class="bg-blue-50 text-blue-700 hover:bg-blue-100 px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1">
-                                    <i class="fa-solid fa-pen-to-square"></i> تعديل
+                                <button onclick="openEditStudentModal('${app.id}')" title="تعديل" class="bg-blue-50 text-blue-700 hover:bg-blue-100 px-2 py-1 rounded-xl text-xs font-bold transition">
+                                    <i class="fa-solid fa-pen-to-square"></i>
                                 </button>
-                                <button onclick="deleteApplicationPermanently('${app.id}')" title="حذف الطالب نهائياً" class="bg-rose-50 text-rose-700 hover:bg-rose-100 px-2 py-1.5 rounded-xl text-xs font-bold transition">
+                                <button onclick="deleteApplicationPermanently('${app.id}')" title="حذف" class="bg-rose-50 text-rose-700 hover:bg-rose-100 px-2 py-1 rounded-xl text-xs font-bold transition">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                                 ${app.status === 'approved' ? `
-                                    <button onclick="openReceiptPreview('${app.id}')" title="طباعة الإيصال المالي المعتمد" class="bg-emerald-50 text-brand-800 hover:bg-emerald-100 p-2 rounded-xl text-xs transition">
+                                    <button onclick="openReceiptPreview('${app.id}')" title="طباعة الإيصال" class="bg-emerald-50 text-brand-800 hover:bg-emerald-100 p-1.5 rounded-xl text-xs transition">
                                         <i class="fa-solid fa-receipt"></i>
                                     </button>
                                 ` : ''}
@@ -1855,12 +1880,7 @@
 
             applications[index] = updatedApp;
             saveStoredApplications(applications);
-
-            if (isFirebaseActive && db) {
-                try {
-                    await db.collection('applications').doc(updatedApp.id).set(updatedApp, { merge: true });
-                } catch(e) {}
-            }
+            persistApplicationToDB(updatedApp);
 
             logAuditAction('اعتماد فوري للطلب', `تم اعتماد طلب الطالب: ${updatedApp.studentName} [آسيس: ${updatedApp.studentSisId}]`, adminConfig.accountantName);
             filterApplications();
@@ -1888,7 +1908,6 @@
             document.getElementById('edit-student-name').value = app.studentName;
             document.getElementById('edit-area').value = app.area || '';
             document.getElementById('edit-parent-phone').value = app.parentPhone;
-            document.getElementById('edit-bank-name').value = app.bankName;
             document.getElementById('edit-transport').checked = Boolean(app.transport);
             document.getElementById('edit-claimed-amount').value = app.claimedAmount || 0;
             document.getElementById('edit-total-fees').value = app.totalFees || 0;
@@ -1924,7 +1943,6 @@
             const academicYear = document.getElementById('edit-academic-year').value;
             const semester = document.getElementById('edit-semester').value;
             const transport = document.getElementById('edit-transport').checked;
-            const bankName = SECURITY_GUARD.sanitize(document.getElementById('edit-bank-name').value.trim());
             const claimedAmount = parseFloat(document.getElementById('edit-claimed-amount').value) || 0;
             const totalFees = parseFloat(document.getElementById('edit-total-fees').value) || 0;
             const receivedAmount = parseFloat(document.getElementById('edit-received-amount').value) || 0;
@@ -1943,7 +1961,6 @@
                 academicYear,
                 semester,
                 transport,
-                bankName,
                 claimedAmount,
                 totalFees,
                 receivedAmount,
@@ -1954,12 +1971,7 @@
 
             applications[index] = updatedApp;
             saveStoredApplications(applications);
-
-            if (isFirebaseActive && db) {
-                try {
-                    await db.collection('applications').doc(updatedApp.id).set(updatedApp, { merge: true });
-                } catch(e) {}
-            }
+            persistApplicationToDB(updatedApp);
 
             logAuditAction('تعديل بيانات طالب', `تم تحديث بيانات الطالب: ${studentName}`, adminConfig.accountantName);
             closeEditStudentModal();
@@ -1982,7 +1994,7 @@
             const res = await Swal.fire({
                 icon: 'warning',
                 title: 'تأكيد الحذف النهائي',
-                html: `هل أنت متأكد من حذف الطالب <strong>${targetApp.studentName}</strong> نهائياً؟`,
+                html: `هل أنت متأكد من حذف الطالب <strong>${targetApp.studentName}</strong> نهائياً من قاعدة البيانات؟`,
                 showCancelButton: true,
                 confirmButtonText: 'نعم، حذف نهائي',
                 confirmButtonColor: '#e11d48',
@@ -2085,12 +2097,7 @@
 
             applications[index] = updatedApp;
             saveStoredApplications(applications);
-
-            if (isFirebaseActive && db) {
-                try {
-                    await db.collection('applications').doc(updatedApp.id).set(updatedApp, { merge: true });
-                } catch(e) {}
-            }
+            persistApplicationToDB(updatedApp);
 
             logAuditAction('تحديث حالة واعتماد الطلب', `تم تغيير حالة ${updatedApp.studentName} إلى [${status}]`, adminConfig.accountantName);
             closeActionModal();
@@ -2098,7 +2105,7 @@
 
             Swal.fire({
                 icon: 'success',
-                title: status === 'approved' ? 'تم الاعتماد بنجاح!' : 'تم حفظ التدقيق',
+                title: status === 'approved' ? 'تم الاعتماد وتأكيد الرسوم!' : 'تم حفظ التدقيق',
                 timer: 1400,
                 showConfirmButton: false
             });
@@ -2121,7 +2128,7 @@
             window.open(`https://wa.me/${app.parentPhone}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
-        // 19. معاينة وطباعة الإيصال الرسمي المستقل لكل طالب
+        // 19. معاينة وطباعة الإيصال الرسمي
         function openReceiptPreview(appId) {
             const applications = getStoredApplications();
             const app = applications.find(a => a.id === appId);
@@ -2164,7 +2171,7 @@
             const studentName = document.getElementById('rec-student-name').textContent || 'Student';
             const serial = document.getElementById('rec-serial-no').textContent || 'Receipt';
             const opt = {
-                margin: 10,
+                margin: 8,
                 filename: `Official_Receipt_${studentName}_${serial}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: { scale: 2 },
@@ -2231,7 +2238,7 @@
                 container.innerHTML = '<li class="p-4 text-center text-slate-400">لا توجد عمليات مسجلة حتى الآن</li>';
             } else {
                 container.innerHTML = logs.map(l => `
-                    <li class="py-3 px-2 flex items-start justify-between gap-3">
+                    <li class="py-2.5 px-2 flex items-start justify-between gap-3">
                         <div>
                             <span class="font-bold text-slate-800 block">${l.action}</span>
                             <span class="text-slate-500 text-[11px] block mt-0.5">${l.details}</span>
@@ -2256,6 +2263,7 @@
             navigate('register');
             switchTrackingMode('multi');
             document.getElementById('current-year').textContent = new Date().getFullYear();
+            updateOnlineStatus();
             setupRealtimeListener();
         });
     </script>
